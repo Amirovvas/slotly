@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Button, Checkbox, EmptyState, ErrorState, Icon, LoadingRows, PageHeader } from "@/components/ui";
 import { formatMoney, pluralize } from "@/lib/format";
 import { useBusinesses, useCategories, type BusinessesParams } from "../api";
+import { SearchBar } from "@/components/layout/SearchBar/SearchBar";
 import { BusinessResultCard } from "./BusinessResultCard";
 import styles from "./DirectoryView.module.scss";
 
@@ -66,6 +67,14 @@ export function DirectoryView() {
 
   return (
     <div className={styles.page}>
+      {/* Tablet/phone: the sticky header only has a compact search, so the full bar (city, date) lives here. */}
+      <SearchBar
+        key={searchParams.toString()}
+        className={styles.mobileSearch}
+        defaultQuery={q ?? ""}
+        defaultCity={city ?? ""}
+        defaultDate={date ?? ""}
+      />
       <PageHeader
         size="lg"
         eyebrow={

@@ -301,3 +301,12 @@
 .pageActive {
   background: $color-primary-soft;
 }
+
+// Full search bar for tablet/phone (desktop uses the one in the header).
+.mobileSearch {
+  max-width: none;
+
+  @include media-up("lg") {
+    display: none;
+  }
+}

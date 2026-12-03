@@ -117,37 +117,77 @@
   display: none;
 }
 
-// Tablet: hide date, then city
+// Narrower than desktop: nothing is hidden — the bar wraps onto rows instead.
+// Tablet: [query] / [city | date | Найти]. Phone: [query] / [city | date] / [Найти].
 @include media-down("lg") {
-  .date,
-  .date + .submit {
-    margin-left: auto;
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 4px;
+    row-gap: 4px;
   }
 
-  .date {
-    display: none;
-  }
-
-  .divider:nth-of-type(2) {
-    display: none;
-  }
-}
-
-@include media-down("md") {
-  .city,
   .divider {
     display: none;
   }
 
+  .segment {
+    height: 44px;
+    padding-inline: 12px;
+  }
+
+  .query {
+    flex: 1 1 100%;
+    border-bottom: 1px solid $color-border;
+  }
+
+  .city,
+  .date {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .city {
+    border-right: 1px solid $color-border;
+  }
+}
+
+@include media-down("md") {
   .submit {
-    width: 40px;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 44px;
   }
+}
 
-  .submitText {
-    display: none;
-  }
+// Compact (sticky header on tablet/phone): one row, query + icon button only.
+// The full bar with city and date is on the home page and at the top of the catalog.
+@include media-down("lg") {
+  .compact {
+    flex-wrap: nowrap;
 
-  .submitIcon {
-    display: block;
+    .query {
+      flex: 1 1 auto;
+      border-bottom: none;
+    }
+
+    .city,
+    .date {
+      display: none;
+    }
+
+    .submit {
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+    }
+
+    .submitText {
+      display: none;
+    }
+
+    .submitIcon {
+      display: block;
+    }
   }
 }

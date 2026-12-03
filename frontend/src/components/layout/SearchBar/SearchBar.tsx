@@ -15,10 +15,12 @@ interface SearchBarProps {
   /** YYYY-MM-DD; empty = any day (the catalog then shows tomorrow). */
   defaultDate?: string;
   className?: string;
+  /** Sticky-header variant: below desktop only the query field (city/date stay as given). */
+  compact?: boolean;
 }
 
 /** Search bar: query · city · date · [Найти] → /search?q=&city=&date= */
-export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "", className }: SearchBarProps) {
+export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "", className, compact = false }: SearchBarProps) {
   const router = useRouter();
   const cities = useCities();
   const [query, setQuery] = useState(defaultQuery);
@@ -38,7 +40,7 @@ export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "
   const cityOptions = [...new Set([...(cities.data ?? []), ...(city ? [city] : [])])];
 
   return (
-    <form className={clsx(styles.bar, className)} onSubmit={onSubmit} role="search">
+    <form className={clsx(styles.bar, compact && styles.compact, className)} onSubmit={onSubmit} role="search">
       <label className={clsx(styles.segment, styles.query)}>
         <Icon name="search" size={20} className={styles.icon} />
         <input

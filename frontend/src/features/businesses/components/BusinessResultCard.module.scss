@@ -54,7 +54,11 @@
 }
 
 .name {
-  @include truncate;
+  // Long studio names wrap to two lines instead of being cut to "Кабинет косметолога на…".
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 22px;
   line-height: 32px;
   font-weight: $fw-semibold;

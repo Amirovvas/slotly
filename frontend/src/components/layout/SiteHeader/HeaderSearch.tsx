@@ -9,11 +9,14 @@ export function HeaderSearch({ className, wrapperClassName }: { className?: stri
   const params = useSearchParams();
   if (pathname === "/") return null;
   const onSearch = pathname === "/search";
+  // Tablet/phone header (wrapperClassName): the catalog shows its own full bar, so none here.
+  if (wrapperClassName && onSearch) return null;
   const bar = (
     <SearchBar
       // Re-initialise the fields when the URL filters change.
       key={onSearch ? params.toString() : "default"}
       className={className}
+      compact={Boolean(wrapperClassName)}
       defaultQuery={onSearch ? (params.get("q") ?? "") : ""}
       defaultCity={onSearch ? (params.get("city") ?? "") : ""}
       defaultDate={onSearch ? (params.get("date") ?? "") : ""}

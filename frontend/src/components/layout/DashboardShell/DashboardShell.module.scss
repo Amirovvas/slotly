@@ -20,6 +20,7 @@
   padding: 23px 16px 20px;
   background: $color-surface;
   border-right: 1px solid $color-border;
+  overflow-x: hidden;
   overflow-y: auto;
   transform: translateX(-100%);
   transition: transform 200ms ease;
