@@ -1,0 +1,139 @@
+@use "abstracts" as *;
+
+.wrap {
+  overflow-x: auto;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+}
+
+.calendar {
+  display: grid;
+  min-width: fit-content;
+}
+
+.corner,
+.columnHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 56px;
+  background: $color-surface-muted;
+  border-bottom: 1px solid $color-border;
+}
+
+.columnHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-left: 1px solid $color-border;
+}
+
+.columnLabel {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.columnSub {
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.timeline {
+  position: relative;
+}
+
+.hour {
+  position: absolute;
+  right: 10px;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: $color-text-muted;
+
+  &:first-child {
+    transform: none;
+    top: 4px !important;
+  }
+}
+
+.column {
+  position: relative;
+  border-left: 1px solid $color-border;
+}
+
+.gridLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed $color-border;
+
+  &:first-child {
+    display: none;
+  }
+}
+
+.event {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  padding: 5px 8px;
+  overflow: hidden;
+  border-left: 3px solid;
+  border-radius: $radius-sm;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.eventTime {
+  font-size: 10px;
+  font-weight: $fw-semibold;
+  opacity: 0.8;
+}
+
+.eventTitle {
+  @include truncate;
+  font-weight: $fw-semibold;
+}
+
+.eventSub {
+  @include truncate;
+  opacity: 0.8;
+}
+
+.success {
+  background: $color-success-bg;
+  border-color: $color-brand;
+  color: $color-primary;
+}
+
+.info {
+  background: $color-info-bg;
+  border-color: $color-info-text;
+  color: $color-info-text;
+}
+
+.warning {
+  background: $color-warning-bg;
+  border-color: $color-warning-dot;
+  color: $color-warning-text;
+}
+
+.danger {
+  background: $color-danger-bg;
+  border-color: $color-danger-text;
+  color: $color-danger-text;
+}
+
+.neutral,
+.break {
+  background: $color-surface-muted;
+  border-color: $color-text-subtle;
+  color: $color-text-muted;
+}
+
+.break {
+  background: repeating-linear-gradient(-45deg, $color-surface-muted 0 6px, $color-bg 6px 12px);
+}

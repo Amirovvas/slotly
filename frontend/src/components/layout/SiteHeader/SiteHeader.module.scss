@@ -1,0 +1,170 @@
+@use "abstracts" as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: $color-surface;
+  border-bottom: 1px solid $color-border;
+}
+
+.inner {
+  @include container;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $space-8;
+  height: 64px;
+
+  @include media-up("lg") {
+    height: $header-height - 1px;
+  }
+}
+
+// Figma: search starts at x=280 → brand column 232px wide
+.brand {
+  flex-shrink: 0;
+
+  @include media-up("xl") {
+    width: 200px;
+  }
+}
+
+.search {
+  display: none;
+
+  @include media-up("lg") {
+    display: flex;
+  }
+}
+
+.actions {
+  display: none;
+  align-items: center;
+  gap: $space-3;
+  margin-left: auto;
+
+  @include media-up("lg") {
+    display: flex;
+  }
+}
+
+.textLink {
+  margin-right: $space-6;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-medium;
+  color: $color-text;
+  white-space: nowrap;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
+.login {
+  min-width: 92px;
+  padding-inline: $space-5;
+}
+
+.signup {
+  min-width: 108px;
+  padding-inline: $space-5;
+}
+
+.account {
+  min-width: 142px;
+}
+
+// App variant: centered links (Figma 03: "Каталог", "Мои записи")
+.appNav {
+  display: none;
+  align-items: center;
+  gap: $space-12;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 120px;
+
+  .textLink {
+    margin-right: 0;
+  }
+
+  @include media-up("lg") {
+    display: flex;
+  }
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border-radius: $radius-md;
+  color: $color-text;
+
+  &:hover {
+    background: $color-surface-muted;
+  }
+
+  @include media-up("lg") {
+    display: none;
+  }
+}
+
+.mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  padding: $space-2 $space-4 $space-4;
+  background: $color-surface;
+  border-bottom: 1px solid $color-border;
+  box-shadow: $shadow-md;
+
+  @include media-up("lg") {
+    display: none;
+  }
+}
+
+.mobileLink {
+  padding: $space-3 $space-2;
+  border-radius: $radius-md;
+  font-size: 15px;
+  font-weight: $fw-medium;
+
+  &:hover {
+    background: $color-surface-muted;
+  }
+}
+
+.mobileSearch {
+  @include container;
+  padding-bottom: $space-3;
+
+  @include media-up("lg") {
+    display: none;
+  }
+}
+
+.accountLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px 0 4px;
+  border: 1px solid $color-border;
+  border-radius: $radius-full;
+  font-size: 14px;
+  font-weight: $fw-semibold;
+
+  &:hover {
+    border-color: $color-border-strong;
+  }
+}
+
+.searchSpacer {
+  flex: 1;
+}

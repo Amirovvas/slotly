@@ -1,0 +1,107 @@
+@use "abstracts" as *;
+
+.layout {
+  display: grid;
+  gap: $space-6;
+  align-items: start;
+
+  @include media-up("xl") {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.tableCard {
+  overflow: hidden;
+}
+
+.toolbar {
+  padding: 16px 20px;
+  max-width: 400px;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.selected td {
+  background: rgba(234, 246, 240, 0.6) !important;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.amount {
+  text-align: right;
+  font-weight: $fw-semibold;
+  white-space: nowrap;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @include media-up("xl") {
+    position: sticky;
+    top: $header-height + $space-6;
+  }
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.detailName {
+  font-size: 17px;
+  line-height: 25px;
+  font-weight: $fw-semibold;
+}
+
+.detailSub {
+  font-size: 12px;
+  color: $color-text-muted;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $color-text-muted;
+  }
+
+  dd {
+    font-weight: $fw-medium;
+    text-align: right;
+  }
+}
+
+.notes {
+  padding: 12px 14px;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.notesTitle {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: $fw-semibold;
+}

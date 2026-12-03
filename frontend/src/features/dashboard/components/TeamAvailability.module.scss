@@ -1,0 +1,176 @@
+@use "abstracts" as *;
+
+.card {
+  padding: 19px 19px 18px;
+}
+
+.title {
+  font-size: 20px;
+  line-height: 29px;
+}
+
+.subtitle {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin-top: 19px;
+  padding: 0 14px 0 11px;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  &:focus-within {
+    border-color: $color-brand;
+  }
+}
+
+.pickerText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.pickerName {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.pickerRole {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.pickerChevron {
+  color: $color-text-muted;
+}
+
+.pickerSelect {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.day {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-semibold;
+}
+
+.hours {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+  white-space: pre;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 22px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid $color-border;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 54px;
+  padding-inline: 11px;
+  border: 1px solid $color-border;
+  border-radius: 7px;
+  background: $color-surface-muted;
+}
+
+.slotTime {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-semibold;
+}
+
+.slotState {
+  font-size: 10px;
+  line-height: 15px;
+  color: $color-text-muted;
+}
+
+.AVAILABLE {
+  background: $color-primary-soft;
+  border-color: $color-primary-border;
+  color: $color-primary;
+
+  .slotState {
+    color: $color-primary;
+  }
+}
+
+.RESERVED {
+  background: $color-warning-bg;
+  border-color: $color-warning-border;
+
+  .slotState {
+    font-size: 9px;
+    color: $color-warning-text;
+  }
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 16px;
+  margin-top: 17px;
+  font-size: 10px;
+  line-height: 15px;
+  color: $color-text-muted;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.dot_AVAILABLE {
+  background: $color-brand;
+}
+
+.dot_BOOKED {
+  background: $color-text;
+}
+
+.dot_RESERVED {
+  background: $color-warning-dot;
+}
+
+.dot_UNAVAILABLE {
+  background: $color-text-subtle;
+}
+
+.manage {
+  margin-top: 20px;
+  height: 36px;
+}

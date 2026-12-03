@@ -1,0 +1,85 @@
+@use "abstracts" as *;
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid $color-border;
+}
+
+.count {
+  font-size: 13px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.unread {
+  background: rgba(234, 246, 240, 0.45);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: $radius-full;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-semibold;
+}
+
+.message {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+}
+
+.time {
+  margin-top: 6px;
+  font-size: 11px;
+  color: $color-text-subtle;
+}
+
+.read {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: $radius-full;
+
+  &:hover {
+    background: $color-surface-muted;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-full;
+  background: $color-brand;
+}

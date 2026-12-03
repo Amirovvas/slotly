@@ -1,0 +1,14 @@
+@use "abstracts" as *;
+
+.image {
+  object-fit: cover;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: $color-surface-muted;
+  color: $color-primary-border;
+}

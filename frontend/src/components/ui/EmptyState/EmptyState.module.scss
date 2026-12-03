@@ -1,0 +1,38 @@
+@use "abstracts" as *;
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: $space-12 $space-6;
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: $space-4;
+  border-radius: $radius-full;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.title {
+  font-size: 16px;
+  line-height: 23px;
+  font-weight: $fw-semibold;
+}
+
+.description {
+  max-width: 360px;
+  margin-top: $space-1;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+}
+
+.action {
+  margin-top: $space-5;
+}

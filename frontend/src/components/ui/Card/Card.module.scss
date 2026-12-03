@@ -1,0 +1,69 @@
+@use "abstracts" as *;
+
+.card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  min-width: 0;
+}
+
+.r_md {
+  border-radius: $radius-lg;
+}
+
+.r_lg {
+  border-radius: $radius-xl;
+}
+
+.p_none {
+  padding: 0;
+}
+
+.p_sm {
+  padding: $space-4;
+}
+
+.p_md {
+  padding: $space-5;
+}
+
+.p_lg {
+  padding: $space-6;
+
+  @include media-down("md") {
+    padding: $space-4;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  flex-wrap: wrap;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.title {
+  font-size: 20px;
+  line-height: 29px;
+  font-weight: $fw-semibold;
+  color: $color-text;
+}
+
+.subtitle {
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}

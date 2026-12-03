@@ -1,0 +1,73 @@
+@use "abstracts" as *;
+
+.card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 20px;
+  border-radius: $radius-full;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.title {
+  font-size: 28px;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 21px;
+  color: $color-text-muted;
+}
+
+.body {
+  margin-top: 28px;
+}
+
+.footer {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 19px;
+  text-align: center;
+  color: $color-text-muted;
+
+  a {
+    font-weight: $fw-semibold;
+    color: $color-primary;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+%alert {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: $radius-md;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.alertError {
+  @extend %alert;
+  background: $color-danger-bg;
+  color: $color-danger-text;
+}
+
+.alertSuccess {
+  @extend %alert;
+  background: $color-primary-soft;
+  color: $color-primary;
+}

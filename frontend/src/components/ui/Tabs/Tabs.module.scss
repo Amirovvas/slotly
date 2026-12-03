@@ -1,0 +1,51 @@
+@use "abstracts" as *;
+
+.tabs {
+  display: flex;
+  gap: $space-1;
+  padding: $space-1;
+  background: $color-surface-muted;
+  border-radius: $radius-lg;
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  height: 36px;
+  padding-inline: $space-4;
+  border-radius: $radius-md;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+  white-space: nowrap;
+  transition: background-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.active {
+  background: $color-surface;
+  color: $color-text;
+  font-weight: $fw-semibold;
+  box-shadow: $shadow-sm;
+}
+
+.count {
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: $radius-xs;
+  background: $color-surface-muted;
+  font-size: 11px;
+  line-height: 20px;
+  text-align: center;
+  color: $color-text;
+}

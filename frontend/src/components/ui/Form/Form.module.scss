@@ -1,0 +1,222 @@
+@use "abstracts" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.label {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-text;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.error {
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-danger-text;
+}
+
+// 44px text control (Figma)
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding-inline: 13px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  &:focus-within {
+    border-color: $color-brand;
+    box-shadow: $focus-ring;
+  }
+
+  &.invalid {
+    border-color: $color-danger-text;
+  }
+}
+
+.controlIcon {
+  color: $color-text-muted;
+}
+
+.input,
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  line-height: 20px;
+  color: $color-text;
+  outline: none;
+
+  &::placeholder {
+    color: $color-text-subtle;
+  }
+}
+
+.selectWrap {
+  padding-right: 36px;
+}
+
+.select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.selectChevron {
+  position: absolute;
+  right: 12px;
+  color: $color-text-muted;
+  pointer-events: none;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 11px 13px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+  outline: none;
+
+  &:focus {
+    border-color: $color-brand;
+    box-shadow: $focus-ring;
+  }
+
+  &.invalid {
+    border-color: $color-danger-text;
+  }
+}
+
+// Checkbox
+.checkbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.checkboxInput {
+  @include visually-hidden;
+}
+
+.checkboxBox {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: $color-surface;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  color: transparent;
+  transition: background-color $transition-fast, border-color $transition-fast;
+}
+
+.checkboxInput:checked + .checkboxBox {
+  background: $color-brand;
+  border-color: $color-brand;
+  color: #fff;
+}
+
+.checkboxInput:focus-visible + .checkboxBox {
+  box-shadow: $focus-ring;
+}
+
+.checkboxLabel {
+  flex: 1;
+  color: $color-text;
+}
+
+.checkboxInput:checked ~ .checkboxLabel {
+  font-weight: $fw-medium;
+}
+
+.checkboxCount {
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+// Switch
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.switchInput {
+  @include visually-hidden;
+}
+
+.switchTrack {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  background: $color-border-strong;
+  border-radius: $radius-full;
+  transition: background-color $transition-fast;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: $radius-full;
+    box-shadow: $shadow-sm;
+    transition: transform $transition-fast;
+  }
+}
+
+.switchInput:checked + .switchTrack {
+  background: $color-brand;
+
+  &::after {
+    transform: translateX(16px);
+  }
+}
+
+.switchInput:focus-visible + .switchTrack {
+  box-shadow: $focus-ring;
+}
+
+.switchLabel {
+  color: $color-text;
+}

@@ -1,0 +1,94 @@
+@use "abstracts" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1052px; // same reading width as the catalog results column
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: -16px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid $color-border;
+  border-radius: $radius-full;
+  background: $color-surface;
+  font-size: 14px;
+  font-weight: $fw-medium;
+  color: $color-text;
+  transition: border-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    border-color: $color-brand;
+    color: $color-primary;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sectionTitle {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: $fw-semibold;
+}
+
+.sectionLink {
+  font-size: 14px;
+  font-weight: $fw-semibold;
+  color: $color-primary;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.owners {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 28px 0;
+  border-top: 1px solid $color-border;
+}
+
+.ownersTitle {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: $fw-semibold;
+}
+
+.ownersText {
+  max-width: 40em;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 21px;
+  color: $color-text-muted;
+}

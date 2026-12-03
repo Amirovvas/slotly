@@ -1,0 +1,17 @@
+# Root ignores (frontend/ and backend/ have their own .gitignore too)
+node_modules/
+
+# env — never commit secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local settings
+.claude/settings.local.json

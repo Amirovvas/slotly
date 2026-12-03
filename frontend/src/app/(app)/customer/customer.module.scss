@@ -1,0 +1,149 @@
+@use "abstracts" as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.grid {
+  display: grid;
+  gap: 24px;
+
+  @include media-up("lg") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include media-up("xl") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.split {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+
+  @include media-up("lg") {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.formGrid {
+  display: grid;
+  gap: 20px 24px;
+  margin-top: 20px;
+
+  @include media-up("md") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: $fw-semibold;
+}
+
+.muted {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.settingTitle {
+  font-size: 14px;
+  font-weight: $fw-medium;
+}
+
+.dangerZone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+  border-radius: $radius-xl;
+  background: $color-primary;
+  color: #fff;
+}
+
+.pointsLabel {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.pointsValue {
+  font-size: 40px;
+  line-height: 52px;
+  font-weight: $fw-semibold;
+}
+
+.pointsHint {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.progress {
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: #fff;
+  }
+}
+
+.positive {
+  color: $color-primary;
+  font-weight: $fw-semibold;
+}
+
+.negative {
+  color: $color-danger-text;
+  font-weight: $fw-semibold;
+}

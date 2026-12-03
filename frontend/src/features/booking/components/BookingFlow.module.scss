@@ -1,0 +1,538 @@
+@use "abstracts" as *;
+
+// Figma "03 · Booking and checkout": content 1280 (x=80), form 784 + 40 gap + summary 456
+.page {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-6;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
+.title {
+  margin-top: 19px;
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: $fw-semibold;
+  letter-spacing: -0.01em;
+
+  @include media-up("md") {
+    font-size: 36px;
+    line-height: 52px;
+  }
+}
+
+.layout {
+  display: grid;
+  gap: $space-6;
+  align-items: start;
+
+  @include media-up("lg") {
+    grid-template-columns: minmax(0, 784fr) minmax(320px, 456fr);
+    gap: 40px;
+  }
+}
+
+.panel {
+  padding: 0 27px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+
+  @include media-down("md") {
+    padding-inline: $space-4;
+  }
+}
+
+.section {
+  padding: 21px 0 29px;
+  border-bottom: 1px solid $color-border;
+}
+
+.sectionLast {
+  border-bottom: none;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  font-size: 20px;
+  line-height: 29px;
+  font-weight: $fw-semibold;
+}
+
+.sectionNo {
+  width: 36px;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-primary;
+}
+
+.pickers {
+  display: grid;
+  gap: $space-4;
+  margin-top: 20px;
+
+  @include media-up("md") {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+.monthRow {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  margin-top: 21px;
+}
+
+.month {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-semibold;
+}
+
+.tz {
+  margin-left: auto;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+
+  @include media-down("md") {
+    display: none;
+  }
+}
+
+.weekNav {
+  display: flex;
+  gap: 14px;
+  margin-left: 16px;
+
+  @include media-down("md") {
+    margin-left: auto;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: $radius-sm;
+    color: $color-text-muted;
+
+    &:hover {
+      background: $color-surface-muted;
+      color: $color-text;
+    }
+  }
+}
+
+// 7 × 96 day cards, 9px gaps
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.day:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 76px;
+  padding-top: 10px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  color: $color-text;
+  transition: border-color $transition-fast;
+
+  &:hover {
+    border-color: $color-brand;
+  }
+
+  @include media-down("md") {
+    height: 64px;
+  }
+}
+
+.dayName {
+  font-size: 12px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.dayNumber {
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: $fw-semibold;
+
+  @include media-down("md") {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+.daySelected {
+  background: $color-primary-soft;
+  border-color: $color-brand;
+  color: $color-primary;
+
+  .dayName {
+    color: $color-primary;
+  }
+}
+
+// 5 × 136 slots, 12px gaps
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+
+  @include media-up("md") {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.slot {
+  height: 40px;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-semibold;
+  color: $color-text;
+  transition: border-color $transition-fast, background-color $transition-fast;
+
+  &:hover:not(:disabled) {
+    border-color: $color-brand;
+  }
+
+  &:disabled {
+    background: $color-surface-muted;
+    color: $color-text-muted;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+}
+
+.slotSelected {
+  background: $color-primary;
+  border-color: $color-primary;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    border-color: $color-primary;
+  }
+}
+
+.noSlots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 13px;
+  color: $color-text-muted;
+}
+
+.authPrompt {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.slotHint {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+
+  a {
+    color: $color-primary;
+    font-weight: $fw-medium;
+  }
+}
+
+.inlineLink {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-primary;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 20px 24px;
+  margin-top: 26px;
+
+  @include media-up("md") {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.full {
+  @include media-up("md") {
+    grid-column: 1 / -1;
+  }
+}
+
+.fieldLabel {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+}
+
+.cardField {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding-inline: 13px;
+  border: 1px dashed $color-border-strong;
+  border-radius: $radius-md;
+  background: $color-bg;
+  font-size: 13px;
+  color: $color-text-muted;
+}
+
+// Success state
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 40px;
+}
+
+.successIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-full;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.successTitle {
+  margin-top: 20px;
+  font-size: 24px;
+  line-height: 35px;
+}
+
+.successText {
+  max-width: 560px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: $color-text-muted;
+}
+
+.successActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+// Summary card (456 wide)
+.summary {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+  overflow: hidden;
+
+  @include media-up("lg") {
+    position: sticky;
+    top: $header-height + $space-4;
+  }
+}
+
+.summaryMedia {
+  position: relative;
+  height: 144px;
+  margin: -1px -1px 0;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  background: $color-surface-muted;
+}
+
+.summaryPhoto {
+  object-fit: cover;
+}
+
+.summaryBody {
+  padding: 20px 27px 30px;
+
+  @include media-down("md") {
+    padding-inline: $space-4;
+  }
+}
+
+.summaryName {
+  font-size: 24px;
+  line-height: 35px;
+}
+
+.summaryAddress {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.summaryRating {
+  margin-top: 11px;
+}
+
+.summaryDivider {
+  margin: 23px 0 19px;
+  border: none;
+  border-top: 1px solid $color-border;
+}
+
+.summaryService {
+  font-size: 17px;
+  line-height: 25px;
+  font-weight: $fw-semibold;
+}
+
+.summaryDescription {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.summarySpecialist {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+}
+
+.specialistName {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.specialistRole {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  margin-top: 22px;
+  padding: 11px 16px;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+}
+
+.whenIcon {
+  color: $color-primary;
+}
+
+.whenDay {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.whenTime {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $color-border;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  dt {
+    color: $color-text-muted;
+  }
+
+  dd {
+    font-weight: $fw-medium;
+  }
+}
+
+.pay {
+  margin-top: 14px;
+}
+
+.terms {
+  margin-top: 16px;
+  font-size: 10px;
+  line-height: 15px;
+  color: $color-text-muted;
+}
+
+.cancel {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: $fw-medium;
+  color: $color-primary;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}

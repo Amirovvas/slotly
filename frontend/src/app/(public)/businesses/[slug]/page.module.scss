@@ -1,0 +1,309 @@
+@use "abstracts" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.breadcrumbs {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+
+  a:hover {
+    color: $color-primary;
+  }
+}
+
+.gallery {
+  display: grid;
+  gap: 12px;
+  height: 260px;
+
+  @include media-up("md") {
+    grid-template-columns: 2fr 1fr;
+    height: 380px;
+  }
+}
+
+.galleryMain,
+.galleryThumb {
+  position: relative;
+  border-radius: $radius-2xl;
+  overflow: hidden;
+  background: $color-surface-muted;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.galleryAside {
+  display: none;
+
+  @include media-up("md") {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 30px;
+  line-height: 40px;
+
+  @include media-up("md") {
+    font-size: 36px;
+    line-height: 52px;
+  }
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: $color-text-muted;
+}
+
+.rating {
+  margin-top: 10px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 12px;
+}
+
+.layout {
+  display: grid;
+  gap: $space-8;
+  align-items: start;
+
+  @include media-up("lg") {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 40px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section {
+  @include card;
+  padding: 24px;
+
+  @include media-down("md") {
+    padding: 16px;
+  }
+}
+
+.sectionTitle {
+  font-size: 20px;
+  line-height: 29px;
+}
+
+.about {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 22px;
+  color: $color-text-muted;
+}
+
+.serviceGroup {
+  margin-top: 20px;
+}
+
+.groupTitle {
+  padding-bottom: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: $fw-semibold;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 0;
+  border-top: 1px solid $color-border;
+
+  @include media-up("md") {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  a {
+    grid-column: 1 / -1;
+
+    @include media-up("md") {
+      grid-column: auto;
+    }
+  }
+}
+
+.serviceName {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: $fw-semibold;
+}
+
+.serviceDescription {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.serviceDuration {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: $color-text-muted;
+}
+
+.servicePrice {
+  font-size: 16px;
+  line-height: 23px;
+  font-weight: $fw-semibold;
+  white-space: nowrap;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 12px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  text-align: center;
+  transition: border-color $transition-fast;
+
+  &:hover {
+    border-color: $color-primary-border;
+  }
+}
+
+.memberName {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: $fw-semibold;
+}
+
+.memberRole {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: $color-text-muted;
+}
+
+.reviewsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scoreValue {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: $fw-semibold;
+}
+
+.scoreCount {
+  margin-top: 2px;
+  font-size: 11px;
+  color: $color-text-muted;
+}
+
+.aside {
+  @include media-up("lg") {
+    position: sticky;
+    top: $header-height + $space-4;
+  }
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 19px;
+
+  svg {
+    color: $color-text-muted;
+  }
+}
+
+.hours {
+  padding: 14px 0;
+  border-block: 1px solid $color-border;
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  dt {
+    color: $color-text-muted;
+  }
+
+  dd {
+    font-weight: $fw-medium;
+  }
+}
+
+.hoursTitle {
+  font-size: 13px;
+  font-weight: $fw-semibold;
+}
+
+.cancelNote {
+  font-size: 11px;
+  font-weight: $fw-medium;
+  text-align: center;
+  color: $color-primary;
+}

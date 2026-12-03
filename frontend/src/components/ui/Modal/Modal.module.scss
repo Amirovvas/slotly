@@ -1,0 +1,71 @@
+@use "abstracts" as *;
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: $radius-xl;
+  background: $color-surface;
+  color: $color-text;
+  box-shadow: $shadow-lg;
+
+  &::backdrop {
+    background: rgba(23, 43, 58, 0.4);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 0;
+}
+
+.title {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.description {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -8px 0 0;
+  border-radius: $radius-sm;
+  color: $color-text-muted;
+
+  &:hover {
+    background: $color-surface-muted;
+    color: $color-text;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
+}

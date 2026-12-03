@@ -1,0 +1,137 @@
+@use "abstracts" as *;
+
+.card {
+  display: flex;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+  overflow: hidden;
+}
+
+.media {
+  position: relative;
+  flex: 0 0 160px;
+  margin: -1px 0 -1px -1px;
+  background: $color-surface-muted;
+
+  img {
+    object-fit: cover;
+  }
+
+  @include media-down("md") {
+    display: none;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.when {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-semibold;
+  color: $color-primary;
+}
+
+.service {
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+
+  a {
+    font-weight: $fw-medium;
+    color: $color-text;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: $color-text-muted;
+}
+
+.badges {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid $color-border;
+}
+
+.price {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: $fw-semibold;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ratingPicker {
+  display: flex;
+  gap: 4px;
+
+  button {
+    padding: 2px;
+    border-radius: $radius-sm;
+  }
+}
+
+.starOn {
+  color: $color-primary;
+
+  path {
+    fill: currentColor;
+  }
+}
+
+.starOff {
+  color: $color-border-strong;
+}
+
+.locked {
+  max-width: 32em;
+  font-size: 13px;
+  line-height: 19px;
+  color: $color-text-muted;
+  text-align: right;
+}

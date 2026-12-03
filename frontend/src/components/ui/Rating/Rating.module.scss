@@ -1,0 +1,24 @@
+@use "abstracts" as *;
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-text;
+  white-space: pre;
+}
+
+.star {
+  color: $color-primary;
+}
+
+.none {
+  color: $color-text-muted;
+
+  .star {
+    color: $color-border-strong;
+  }
+}

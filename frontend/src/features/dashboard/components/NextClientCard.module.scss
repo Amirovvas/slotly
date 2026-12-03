@@ -1,0 +1,60 @@
+@use "abstracts" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.name {
+  font-size: 17px;
+  line-height: 25px;
+  font-weight: $fw-semibold;
+}
+
+.sub {
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.service {
+  padding: 12px 14px;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+}
+
+.serviceName {
+  font-size: 14px;
+  font-weight: $fw-semibold;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 19px;
+  font-style: italic;
+  color: $color-text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

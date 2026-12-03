@@ -1,0 +1,24 @@
+@use "abstracts" as *;
+
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: $color-primary-soft;
+  color: $color-primary;
+  font-weight: $fw-semibold;
+}
+
+.circle {
+  border-radius: $radius-full;
+}
+
+.rounded {
+  border-radius: $radius-sm;
+}
+
+.image {
+  object-fit: cover;
+}

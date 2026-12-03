@@ -1,0 +1,128 @@
+@use "abstracts" as *;
+
+// Figma: 728 × 52, radius 10, segments 254 / 210 / 130, button 110 × 40
+.bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 728px;
+  height: 52px;
+  padding: 5px 5px 5px 0;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+
+  &:focus-within {
+    border-color: $color-brand;
+  }
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding-inline: 15px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-medium;
+  color: $color-text;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.query {
+  flex: 1 1 253px;
+  cursor: text;
+}
+
+.city {
+  flex: 0 0 210px;
+}
+
+.date {
+  flex: 0 0 130px;
+}
+
+.icon {
+  color: $color-text-muted;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-weight: $fw-medium;
+
+  &::placeholder {
+    color: $color-text;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 28px;
+  flex-shrink: 0;
+  background: $color-border;
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 110px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: $color-primary;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: $fw-semibold;
+  transition: background-color $transition-fast;
+
+  &:hover {
+    background: $color-primary-hover;
+  }
+}
+
+.submitIcon {
+  display: none;
+}
+
+// Tablet: hide date, then city
+@include media-down("lg") {
+  .date,
+  .date + .submit {
+    margin-left: auto;
+  }
+
+  .date {
+    display: none;
+  }
+
+  .divider:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@include media-down("md") {
+  .city,
+  .divider {
+    display: none;
+  }
+
+  .submit {
+    width: 40px;
+  }
+
+  .submitText {
+    display: none;
+  }
+
+  .submitIcon {
+    display: block;
+  }
+}

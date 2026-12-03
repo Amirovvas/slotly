@@ -1,0 +1,29 @@
+@use "abstracts" as *;
+
+.footer {
+  border-top: 1px solid $color-border;
+  font-size: 12px;
+  line-height: 17px;
+  color: $color-text-muted;
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  min-height: 56px;
+  padding-block: $space-4;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-10;
+
+  a:hover {
+    color: $color-text;
+  }
+}

@@ -1,0 +1,88 @@
+@use "abstracts" as *;
+
+.review {
+  padding: 20px 0;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.meta {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.starOn {
+  color: $color-primary;
+
+  path {
+    fill: currentColor;
+  }
+}
+
+.starOff {
+  color: $color-border-strong;
+}
+
+.text {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: $fw-medium;
+  color: $color-primary;
+}
+
+.reply {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: $radius-md;
+  background: $color-surface-muted;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.replyTitle {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: $fw-semibold;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

@@ -1,0 +1,45 @@
+@use "abstracts" as *;
+
+.box {
+  padding: 20px 24px;
+  border: 1px solid $color-warning-border;
+  border-radius: $radius-xl;
+  background: $color-warning-bg;
+}
+
+.title {
+  font-size: 16px;
+  line-height: 24px;
+  color: $color-warning-text;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid $color-warning-border;
+  font-size: 14px;
+  line-height: 21px;
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.link {
+  font-weight: $fw-semibold;
+  color: $color-primary;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

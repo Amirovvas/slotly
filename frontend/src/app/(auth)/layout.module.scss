@@ -1,0 +1,56 @@
+@use "abstracts" as *;
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 24px $space-4 48px;
+
+  @include media-up("md") {
+    padding-inline: 48px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 64px;
+
+  @include media-up("md") {
+    padding-top: 12vh;
+  }
+
+  > * {
+    padding: 32px;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-xl;
+
+    @include media-down("sm") {
+      padding: 0;
+      background: none;
+      border: none;
+    }
+  }
+}

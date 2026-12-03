@@ -1,0 +1,17 @@
+@use "abstracts" as *;
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  @include container;
+  padding-block: $space-6 $space-12;
+
+  @include media-up("lg") {
+    padding-block: $space-8 52px;
+  }
+}

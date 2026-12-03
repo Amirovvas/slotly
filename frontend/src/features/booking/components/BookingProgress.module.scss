@@ -1,0 +1,64 @@
+@use "abstracts" as *;
+
+.progress {
+  display: flex;
+  align-items: flex-start;
+  padding-right: 72px; // room for the last label, which hangs to the right of its circle
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 24px;
+  white-space: nowrap;
+}
+
+.connector {
+  width: 120px;
+  height: 1px;
+  margin: 11px 12px 0;
+  background: $color-border;
+
+  @include media-down("sm") {
+    width: 64px;
+  }
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-semibold;
+}
+
+.label {
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.done .circle {
+  background: $color-brand;
+  color: #fff;
+}
+
+.current .circle {
+  background: $color-primary;
+  color: #fff;
+}
+
+.current .label {
+  font-weight: $fw-semibold;
+  color: $color-primary;
+}
+
+.upcoming .circle {
+  background: $color-surface-muted;
+  border: 1px solid $color-border;
+  color: $color-text-muted;
+}

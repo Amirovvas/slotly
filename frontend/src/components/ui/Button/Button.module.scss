@@ -1,0 +1,136 @@
+@use "abstracts" as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  font-weight: $fw-semibold;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color $transition-fast,
+    border-color $transition-fast,
+    color $transition-fast;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+// Sizes (Figma: 32 / 40 / 44 / 48)
+.sm {
+  height: 32px;
+  padding-inline: $space-3;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.md {
+  height: 40px;
+  padding-inline: $space-4;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.lg {
+  height: 44px;
+  padding-inline: $space-6;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.xl {
+  height: 48px;
+  padding-inline: $space-6;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+// Variants
+.primary {
+  background: $color-primary;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-hover;
+  }
+}
+
+.secondary {
+  background: $color-surface;
+  border-color: $color-border;
+  color: $color-text;
+
+  &:hover:not(:disabled) {
+    border-color: $color-border-strong;
+    background: $color-bg;
+  }
+}
+
+.soft {
+  background: $color-primary-soft;
+  border-color: $color-brand;
+  color: $color-primary;
+}
+
+.ghost {
+  background: transparent;
+  color: $color-text;
+
+  &:hover:not(:disabled) {
+    background: $color-surface-muted;
+  }
+}
+
+.danger {
+  background: $color-surface;
+  border-color: $color-danger-border;
+  color: $color-danger-text;
+
+  &:hover:not(:disabled) {
+    background: $color-danger-bg;
+  }
+}
+
+.link {
+  height: auto;
+  padding: 0;
+  background: none;
+  color: $color-primary;
+  font-size: 13px;
+  line-height: 19px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: $radius-full;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,73 @@
+@use "abstracts" as *;
+
+.week {
+  display: flex;
+  flex-direction: column;
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: 10px 0;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.dayName {
+  min-width: 180px;
+  font-weight: $fw-medium;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  > div {
+    width: 130px;
+  }
+
+  span {
+    color: $color-text-muted;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.itemIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: $radius-md;
+  background: $color-primary-soft;
+  color: $color-primary;
+}
+
+.itemMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-size: 14px;
+  font-weight: $fw-semibold;
+}

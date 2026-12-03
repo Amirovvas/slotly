@@ -1,0 +1,80 @@
+@use "sass:map";
+@use "variables" as *;
+
+// Mobile-first media query: @include media-up("md") { ... }
+@mixin media-up($breakpoint) {
+  $value: map.get($breakpoints, $breakpoint);
+
+  @if not $value {
+    @error "Unknown breakpoint `#{$breakpoint}`.";
+  }
+
+  @media (min-width: $value) {
+    @content;
+  }
+}
+
+// Desktop-first counterpart: @include media-down("md") { ... } (< 768px)
+@mixin media-down($breakpoint) {
+  $value: map.get($breakpoints, $breakpoint);
+
+  @if not $value {
+    @error "Unknown breakpoint `#{$breakpoint}`.";
+  }
+
+  @media (max-width: ($value - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin container {
+  width: 100%;
+  max-width: $container-max-width;
+  margin-inline: auto;
+  padding-inline: $space-4;
+
+  @include media-up("md") {
+    padding-inline: $space-8;
+  }
+
+  @include media-up("xl") {
+    padding-inline: $container-padding;
+  }
+}
+
+@mixin card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+}
+
+@mixin focus-ring {
+  outline: none;
+  box-shadow: $focus-ring;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Small context line above content (sentence case, never tracked-out caps).
+@mixin eyebrow {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-medium;
+  color: $color-text-muted;
+}

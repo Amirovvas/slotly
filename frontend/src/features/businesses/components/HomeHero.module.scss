@@ -1,0 +1,47 @@
+@use "abstracts" as *;
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 0 8px;
+
+  @include media-up("lg") {
+    padding: 40px 0 16px;
+  }
+}
+
+// The headline is the visual element: large, tight, two deliberate lines.
+.title {
+  font-size: 36px;
+  line-height: 1.08;
+  font-weight: $fw-bold;
+  letter-spacing: -0.03em;
+  color: $color-text;
+
+  @include media-up("md") {
+    font-size: 56px;
+  }
+
+  @include media-up("xl") {
+    font-size: 72px;
+  }
+}
+
+.lead {
+  max-width: 34em;
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 25px;
+  color: $color-text-muted;
+
+  @include media-up("md") {
+    font-size: 18px;
+    line-height: 28px;
+  }
+}
+
+.search {
+  margin-top: 32px;
+  box-shadow: $shadow-md;
+}

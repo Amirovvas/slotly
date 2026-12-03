@@ -1,0 +1,73 @@
+@use "abstracts" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: $radius-sm;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: $fw-medium;
+  white-space: nowrap;
+}
+
+.status {
+  min-width: 100px;
+}
+
+.inline {
+  height: 24px;
+  padding-inline: $space-2;
+}
+
+.success {
+  background: $color-success-bg;
+  color: $color-success-text;
+}
+
+.danger {
+  background: $color-danger-bg;
+  color: $color-danger-text;
+}
+
+.info {
+  background: $color-info-bg;
+  color: $color-info-text;
+}
+
+.warning {
+  background: $color-warning-bg;
+  color: $color-warning-text;
+}
+
+.neutral {
+  background: $color-surface-muted;
+  color: $color-text-muted;
+}
+
+.photoLabel {
+  display: inline-flex;
+  align-items: center;
+  background: $color-surface;
+  color: $color-primary;
+  white-space: nowrap;
+}
+
+.photoLabel_sm {
+  height: 26px;
+  padding-inline: 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: $fw-semibold;
+}
+
+.photoLabel_md {
+  height: 26px;
+  padding-inline: $space-2;
+  border-radius: $radius-sm;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: $fw-medium;
+}

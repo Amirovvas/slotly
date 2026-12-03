@@ -1,0 +1,80 @@
+@use "abstracts" as *;
+
+.wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 17px;
+
+  thead th {
+    height: 36px;
+    padding: 0 10px;
+    background: $color-surface-muted;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: $fw-medium;
+    text-align: left;
+    color: $color-text-muted;
+    white-space: nowrap;
+
+    &:first-child {
+      padding-left: 20px;
+    }
+
+    &:last-child {
+      padding-right: 20px;
+    }
+  }
+
+  tbody td {
+    height: 58px;
+    padding: 0 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid $color-border;
+
+    &:first-child {
+      padding-left: 20px;
+    }
+
+    &:last-child {
+      padding-right: 20px;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover td {
+    background: $color-bg;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.primary {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-medium;
+  color: $color-text;
+}
+
+.strong {
+  font-weight: $fw-semibold;
+}
+
+.secondary {
+  font-size: 10px;
+  line-height: 15px;
+  color: $color-text-muted;
+}

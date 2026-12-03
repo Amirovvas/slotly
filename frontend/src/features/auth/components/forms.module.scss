@@ -1,0 +1,85 @@
+@use "abstracts" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.asideLink {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: $fw-semibold;
+  color: $color-primary;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.row {
+  display: grid;
+  gap: 18px;
+
+  @include media-up("sm") {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// Segmented account type switch
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: border-color $transition-fast, background-color $transition-fast;
+
+  input {
+    @include visually-hidden;
+  }
+
+  &:has(input:checked) {
+    background: $color-primary-soft;
+    border-color: $color-brand;
+  }
+
+  &:has(input:focus-visible) {
+    box-shadow: $focus-ring;
+  }
+
+  svg {
+    color: $color-primary;
+  }
+}
+
+.segmentTitle {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: $fw-semibold;
+}
+
+.segmentText {
+  font-size: 11px;
+  line-height: 16px;
+  color: $color-text-muted;
+}
+
+.terms {
+  font-size: 12px;
+
+  a {
+    color: $color-primary;
+    font-weight: $fw-medium;
+  }
+}
