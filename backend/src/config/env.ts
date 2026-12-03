@@ -40,4 +40,5 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProduction = env.NODE_ENV === "production";
-export const allowedOrigins = env.FRONTEND_URL.split(",").map((origin) => origin.trim());
+// Browsers send the Origin without a trailing slash; tolerate "https://site.app/" in config.
+export const allowedOrigins = env.FRONTEND_URL.split(",").map((origin) => origin.trim().replace(/\/+$/, ""));

@@ -26,6 +26,7 @@ apiRouter.patch("/users/me", auth, account.updateMe);
 
 // ── Catalog (public reads) ───────────────────────────────────────────
 apiRouter.get("/categories", biz.categories);
+apiRouter.get("/cities", biz.cities);
 apiRouter.get("/businesses", biz.list);
 apiRouter.post("/businesses", auth, biz.create);
 apiRouter.get("/businesses/:businessId", optionalAuth, biz.get);

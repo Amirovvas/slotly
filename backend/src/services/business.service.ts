@@ -41,6 +41,17 @@ async function uniqueSlug(base: string) {
 export const businessService = {
   listCategories: () => businessRepository.listCategories(),
 
+  /** City names for the search bar (case-insensitive duplicates collapsed). */
+  async listCities() {
+    const rows = await businessRepository.listCities();
+    const seen = new Map<string, string>();
+    for (const { city } of rows) {
+      const name = city.trim();
+      if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
+    }
+    return [...seen.values()];
+  },
+
   async list(query: z.infer<typeof listBusinessesQuery>) {
     const { items, total } = await businessRepository.list({
       q: query.q,

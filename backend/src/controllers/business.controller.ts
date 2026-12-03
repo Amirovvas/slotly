@@ -37,6 +37,10 @@ export const businessController = {
     sendSuccess(res, await businessService.listCategories());
   }) satisfies RequestHandler,
 
+  cities: (async (_req, res) => {
+    sendSuccess(res, await businessService.listCities());
+  }) satisfies RequestHandler,
+
   list: (async (req, res) => {
     sendSuccess(res, await businessService.list(listBusinessesQuery.parse(req.query)));
   }) satisfies RequestHandler,

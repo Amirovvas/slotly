@@ -24,6 +24,10 @@ export function DirectoryView() {
 
   const q = searchParams.get("q") ?? undefined;
   const category = searchParams.get("category") ?? undefined;
+  const city = searchParams.get("city") ?? undefined;
+  // YYYY-MM-DD from the search bar; cards show free time for this day (default: tomorrow).
+  const dateParam = searchParams.get("date");
+  const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : undefined;
   const page = Number(searchParams.get("page") ?? 1) || 1;
 
   const [sort, setSort] = useState<Sort>("rating");
@@ -32,7 +36,7 @@ export function DirectoryView() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = useCategories();
-  const list = useBusinesses({ q, category, sort, page, limit: PAGE_SIZE });
+  const list = useBusinesses({ q, category, city, sort, page, limit: PAGE_SIZE });
   const currentCategory = categories.data?.find((c) => c.slug === category);
 
   const setParam = (key: string, value: string | undefined) => {
@@ -162,7 +166,7 @@ export function DirectoryView() {
           ) : (
             <div className={styles.list}>
               {items.map((business) => (
-                <BusinessResultCard key={business.id} business={business} />
+                <BusinessResultCard key={business.id} business={business} date={date} />
               ))}
             </div>
           )}

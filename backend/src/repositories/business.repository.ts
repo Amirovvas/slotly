@@ -131,6 +131,15 @@ export const businessRepository = {
 
   listCategories: (db: Db = prisma) => db.businessCategory.findMany({ orderBy: { name: "asc" } }),
 
+  /** Distinct cities that have at least one active branch of an active studio. */
+  listCities: (db: Db = prisma) =>
+    db.branch.findMany({
+      where: { status: "ACTIVE", business: { status: "ACTIVE" } },
+      distinct: ["city"],
+      select: { city: true },
+      orderBy: { city: "asc" },
+    }),
+
   findCategoryById: (id: string, db: Db = prisma) => db.businessCategory.findUnique({ where: { id } }),
 
   /** Recalculate cached rating after a review is created. */

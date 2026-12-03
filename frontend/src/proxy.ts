@@ -2,12 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Refreshes the Supabase session cookie and redirects anonymous visitors away
- * from private areas. This is an optimistic UX check only — the Express API
- * verifies the token and permissions on every request.
+ * Refreshes the Supabase session cookie and routes by sign-in state:
+ * - signed out → every page except the ones below sends the visitor to /register
+ *   (the product requires an account before browsing);
+ * - signed in → /login and /register send them to their area (/account).
+ * UX routing only — the Express API verifies the token and permissions on every request.
  */
-const PROTECTED = ["/customer", "/owner", "/specialist"];
+// Pages a signed-out visitor may open: sign-in flows, and the legal pages the sign-up form links to.
+const GUEST_PAGES = ["/register", "/login", "/forgot-password", "/reset-password", "/verify-email", "/terms", "/privacy"];
 const AUTH_PAGES = ["/login", "/register"];
+
+const isGuestPage = (pathname: string) => GUEST_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -28,10 +33,11 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
   const { pathname, search } = request.nextUrl;
 
-  if (!signedIn && PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  if (!signedIn && !isGuestPage(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    url.pathname = "/register";
+    // Remember where they were going (used by the login form if they already have an account).
+    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }
 
@@ -46,5 +52,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/customer/:path*", "/owner/:path*", "/specialist/:path*", "/login", "/register", "/account"],
+  // Every page, but not Next internals, image optimisation, metadata files or public assets
+  // (otherwise the redirect would also block CSS, JS and images).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|images/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml)$).*)"],
 };

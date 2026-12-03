@@ -2,6 +2,7 @@
 export const qk = {
   me: ["me"] as const,
   categories: ["categories"] as const,
+  cities: ["cities"] as const,
   businesses: (params: object) => ["businesses", params] as const,
   business: (idOrSlug: string) => ["business", idOrSlug] as const,
   branches: (businessId: string) => ["branches", businessId] as const,

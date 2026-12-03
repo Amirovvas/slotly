@@ -37,11 +37,36 @@
 }
 
 .city {
-  flex: 0 0 210px;
+  flex: 0 0 190px;
 }
 
 .date {
-  flex: 0 0 130px;
+  flex: 0 0 170px;
+}
+
+// Native controls dressed as plain text so the bar keeps its look; the browser
+// still provides the dropdown and the calendar (and their keyboard support).
+.select,
+.dateInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.select {
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+// Empty date: muted like a placeholder.
+.empty {
+  color: $color-text-muted;
 }
 
 .icon {

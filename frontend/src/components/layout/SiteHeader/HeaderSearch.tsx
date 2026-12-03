@@ -1,17 +1,23 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { SearchBar } from "../SearchBar/SearchBar";
 
-/** Header search — hidden on the home page, where the search is the hero. */
+/** Header search — hidden on the home page, where the search is the hero. Mirrors the current /search filters. */
 export function HeaderSearch({ className, wrapperClassName }: { className?: string; wrapperClassName?: string }) {
   const pathname = usePathname();
+  const params = useSearchParams();
   if (pathname === "/") return null;
-  return wrapperClassName ? (
-    <div className={wrapperClassName}>
-      <SearchBar className={className} />
-    </div>
-  ) : (
-    <SearchBar className={className} />
+  const onSearch = pathname === "/search";
+  const bar = (
+    <SearchBar
+      // Re-initialise the fields when the URL filters change.
+      key={onSearch ? params.toString() : "default"}
+      className={className}
+      defaultQuery={onSearch ? (params.get("q") ?? "") : ""}
+      defaultCity={onSearch ? (params.get("city") ?? "") : ""}
+      defaultDate={onSearch ? (params.get("date") ?? "") : ""}
+    />
   );
+  return wrapperClassName ? <div className={wrapperClassName}>{bar}</div> : bar;
 }

@@ -32,6 +32,8 @@ export interface BusinessesParams {
 export const useCategories = () =>
   useQuery({ queryKey: qk.categories, queryFn: () => http.get<Category[]>("/categories"), staleTime: 60 * 60_000 });
 
+export const useCities = () => useQuery({ queryKey: qk.cities, queryFn: () => http.get<string[]>("/cities"), staleTime: 60 * 60_000 });
+
 export const useBusinesses = (params: BusinessesParams) =>
   useQuery({
     queryKey: qk.businesses(params),

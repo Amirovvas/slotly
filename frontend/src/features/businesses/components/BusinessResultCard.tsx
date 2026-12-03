@@ -7,16 +7,17 @@ import { Button, CoverImage, Icon, Rating, Skeleton } from "@/components/ui";
 import { useFavorites, useToggleFavorite } from "@/features/account/api";
 import { useMe } from "@/features/auth/hooks";
 import { tomorrowIn } from "@/lib/dates";
-import { formatDuration, formatMoney } from "@/lib/format";
+import { capitalize, formatDayLong, formatDuration, formatMoney, parseDay, todayInZone } from "@/lib/format";
 import type { BusinessListItem } from "@/types/api-models";
 import { useAvailability } from "../api";
 import styles from "./BusinessResultCard.module.scss";
 
 /** Figma "Service directory" result card: 1052 × 208, with live next slots. */
-export function BusinessResultCard({ business }: { business: BusinessListItem }) {
+export function BusinessResultCard({ business, date }: { business: BusinessListItem; date?: string }) {
   const service = business.services[0];
   const branch = business.branches[0];
-  const day = branch ? tomorrowIn(branch.timezone) : undefined;
+  const day = branch ? (date ?? tomorrowIn(branch.timezone)) : undefined;
+  const dayLabel = !branch || !day ? "Завтра" : dayName(day, branch.timezone);
 
   const availability = useAvailability({ branchId: branch?.id, serviceId: service?.id, date: day });
   const slots = (availability.data?.specialists ?? [])
@@ -66,7 +67,7 @@ export function BusinessResultCard({ business }: { business: BusinessListItem })
       <div className={styles.availability}>
         <div className={styles.availabilityHead}>
           <div>
-            <p className={styles.day}>Завтра</p>
+            <p className={styles.day}>{dayLabel}</p>
             <p className={styles.dayHint}>Ближайшее свободное время</p>
           </div>
           {isSignedIn && (
@@ -86,7 +87,7 @@ export function BusinessResultCard({ business }: { business: BusinessListItem })
           {availability.isPending && service && branch ? (
             Array.from({ length: 3 }, (_, i) => <Skeleton key={i} height={36} />)
           ) : slots.length === 0 ? (
-            <p className={styles.noSlots}>Завтра свободных окон нет</p>
+            <p className={styles.noSlots}>Свободных окон на этот день нет</p>
           ) : (
             slots.map((slot) => (
               <button
@@ -107,4 +108,11 @@ export function BusinessResultCard({ business }: { business: BusinessListItem })
       </div>
     </article>
   );
+}
+
+/** "Сегодня" / "Завтра" / "Суббота, 5 декабря" for a branch-local day. */
+function dayName(day: string, timeZone: string) {
+  if (day === todayInZone(timeZone)) return "Сегодня";
+  if (day === tomorrowIn(timeZone)) return "Завтра";
+  return capitalize(formatDayLong(parseDay(day)));
 }

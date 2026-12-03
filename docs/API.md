@@ -42,6 +42,7 @@ Auth column: **public** · **optional** (public, personalised with a token) · *
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
 | GET | `/categories` | public | |
+| GET | `/cities` | public | City names (strings) with at least one active branch of an active studio, A→Z, case-insensitive duplicates collapsed. Used by the search bar; pass one as `city` to `GET /businesses`. |
 | GET | `/businesses` | public | `q, category, city, sort=rating\|newest\|name`, pagination. Only ACTIVE. |
 | GET | `/businesses/:idOrSlug` | optional | Includes active branches, category, loyalty program. DRAFT/ARCHIVED visible to staff only. |
 | POST | `/businesses` | user | `{ name, slug?, description?, categoryId?, logoUrl?, coverUrl?, currency?, branch: { name, address, city, phone?, timezone? } }` → creates business + first branch, OWNER membership, grants BUSINESS_OWNER. |

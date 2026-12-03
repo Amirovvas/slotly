@@ -16,7 +16,8 @@
     "prisma:studio": "prisma studio",
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
-    "serve": "tsx src/server.ts"
+    "serve": "tsx src/server.ts",
+    "db:seed:demo": "tsx prisma/seed-demo.ts"
   },
   "type": "module",
   "dependencies": {
