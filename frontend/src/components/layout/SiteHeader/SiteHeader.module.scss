@@ -25,15 +25,17 @@
   flex-shrink: 0;
 
   @include media-up("xl") {
-    width: 200px;
+    width: 160px;
   }
 }
 
 .search {
   display: none;
 
-  @include media-up("lg") {
+  @include media-up("xl") {
     display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }
 
@@ -81,7 +83,6 @@
   gap: $space-12;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 120px;
 
   .textLink {
     margin-right: 0;
@@ -89,6 +90,12 @@
 
   @include media-up("lg") {
     display: flex;
+    gap: $space-8;
+  }
+
+  @include media-up("xl") {
+    gap: $space-12;
+    padding-left: 120px;
   }
 }
 
@@ -142,7 +149,7 @@
   @include container;
   padding-bottom: $space-3;
 
-  @include media-up("lg") {
+  @include media-up("xl") {
     display: none;
   }
 }
