@@ -9,7 +9,7 @@ export interface AppointmentsParams {
   scope?: "customer" | "business" | "specialist";
   businessId?: string;
   specialistId?: string;
-  status?: string; // comma-separated
+  status?: string;
   from?: string;
   to?: string;
   order?: "asc" | "desc";

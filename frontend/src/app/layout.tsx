@@ -22,12 +22,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={inter.variable}>
-      {/* Browser extensions (e.g. ColorZilla adds cz-shortcut-listen) inject attributes into <body>;
-          this silences only those attribute mismatches on <body> itself, not in its children. */}
       <body suppressHydrationWarning>
         <Providers>
           {children}
-          {/* usePathname() is request data on dynamic routes → keep the guard inside Suspense. */}
           <Suspense fallback={null}>
             <StaffGuard />
           </Suspense>

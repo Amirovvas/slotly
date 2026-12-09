@@ -5,10 +5,6 @@ import { AppError } from "../utils/app-error.js";
 
 export type TokenVerifier = (token: string) => Promise<AuthIdentity | null>;
 
-/**
- * Verifies a Supabase access token. getClaims() checks asymmetric JWTs locally
- * against the project JWKS and falls back to the Auth server for legacy secrets.
- */
 export const verifySupabaseToken: TokenVerifier = async (token) => {
   const { data, error } = await supabase.auth.getClaims(token);
   if (error || !data?.claims.sub) return null;
@@ -28,7 +24,6 @@ const verifier: TokenVerifier = verifySupabaseToken;
 const extractBearer = (header: string | undefined) =>
   header?.startsWith("Bearer ") ? header.slice(7).trim() || undefined : undefined;
 
-/** Requires a valid `Authorization: Bearer <supabase access token>`. */
 export const authenticate: RequestHandler = async (req, _res, next) => {
   const token = extractBearer(req.headers.authorization);
   if (!token) throw AppError.unauthorized();
@@ -40,7 +35,6 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   next();
 };
 
-/** Same as authenticate, but anonymous requests pass through (public endpoints that personalise when signed in). */
 export const optionalAuthenticate: RequestHandler = async (req, _res, next) => {
   const token = extractBearer(req.headers.authorization);
   if (token) {

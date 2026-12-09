@@ -11,10 +11,6 @@ interface CoverImageProps {
   className?: string;
 }
 
-/**
- * Fills its (positioned) parent. Local assets go through next/image optimisation;
- * remote URLs (Supabase Storage etc.) are rendered as-is. Missing → branded placeholder.
- */
 export function CoverImage({ src, alt = "", sizes, priority, className }: CoverImageProps) {
   if (!src) {
     return (

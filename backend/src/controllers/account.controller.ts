@@ -8,7 +8,6 @@ import { idParam } from "../validators/common.js";
 import { notificationsQuery, updateMeBody } from "../validators/engagement.validators.js";
 
 export const accountController = {
-  /** GET /auth/me — identity + application profile (creates the profile on first call). */
   me: (async (req, res) => {
     sendSuccess(res, await userService.getProfile(currentUser(req).id));
   }) satisfies RequestHandler,

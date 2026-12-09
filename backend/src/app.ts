@@ -11,7 +11,6 @@ import { apiRouter } from "./routes/index.js";
 export function createApp() {
   const app = express();
 
-  // Behind Render/Railway proxy — needed for correct client IPs in rate limiting.
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
 
@@ -26,7 +25,6 @@ export function createApp() {
   );
   app.use(pinoHttp({ logger }));
 
-  // Image uploads arrive as the raw request body (validated by magic bytes in the service).
   app.use("/api/v1/uploads", express.raw({ type: ["image/*", "application/octet-stream"], limit: "5mb" }));
   app.use(express.json({ limit: "100kb" }));
   app.use("/api/v1", apiRateLimiter, apiRouter);

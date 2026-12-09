@@ -13,7 +13,6 @@ export const createAppointmentBody = z.object({
   branchId: uuid,
   serviceId: uuid,
   specialistId: uuid,
-  /** Exact slot start (UTC ISO string) as returned by GET /availability. */
   startAt: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
   notes: z.string().trim().max(500).optional(),
 });

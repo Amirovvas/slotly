@@ -5,7 +5,6 @@ import { Avatar, Button, Skeleton } from "@/components/ui";
 import { homeFor, useMe } from "@/features/auth/hooks";
 import styles from "./SiteHeader.module.scss";
 
-/** Login/Register for guests, account link for signed-in users. */
 export function HeaderAuthActions({ variant }: { variant: "marketplace" | "app" }) {
   const me = useMe();
 

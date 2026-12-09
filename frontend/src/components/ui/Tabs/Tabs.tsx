@@ -18,7 +18,6 @@ interface TabsProps {
   className?: string;
 }
 
-/** Button tabs controlled by local state. */
 export function Tabs({ items, value, onChange, className }: TabsProps) {
   return (
     <div className={clsx(styles.tabs, className)} role="tablist">
@@ -39,7 +38,6 @@ export function Tabs({ items, value, onChange, className }: TabsProps) {
   );
 }
 
-/** Route-based tabs (each tab is a page). */
 export function LinkTabs({ items, className }: { items: { href: string; label: string }[]; className?: string }) {
   const pathname = usePathname();
 

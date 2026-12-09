@@ -1,4 +1,3 @@
-// Reference data seed (idempotent). Run: npm run db:seed
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";

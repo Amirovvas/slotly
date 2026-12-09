@@ -6,12 +6,9 @@ import type { Db } from "../types/db.js";
 import { paginated, toSkipTake, type Pagination } from "../utils/pagination.js";
 import { accessService } from "./access.service.js";
 
-/** Points for a paid amount: floor(amount × pointsPerUnit / 100). Pure. */
 export const pointsFor = (amount: number, pointsPerUnit: number) => Math.max(0, Math.floor((amount * pointsPerUnit) / 100));
 
-/** Append-only ledger; balance = SUM(points). */
 export const loyaltyService = {
-  /** Called in the transaction that marks an appointment COMPLETED. Idempotent per appointment. */
   async awardForAppointment(
     appointment: { id: string; customerId: string; businessId: string; priceAtBooking: Prisma.Decimal; service: { name: string } },
     db: Db,

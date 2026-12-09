@@ -34,7 +34,7 @@
   border-top: 1px solid $color-border;
 
   &:last-of-type {
-    border-top-color: $color-border-strong; // baseline
+    border-top-color: $color-border-strong;
   }
 }
 
@@ -54,7 +54,6 @@
   flex: 1;
   height: 100%;
 
-  // Hit target is the whole column, bigger than the mark.
   &:hover .bar {
     background: $color-primary;
   }

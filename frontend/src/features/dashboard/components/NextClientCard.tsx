@@ -7,7 +7,6 @@ import { formatDuration, formatTimeInZone } from "@/lib/format";
 import type { Appointment } from "@/types/api-models";
 import styles from "./NextClientCard.module.scss";
 
-/** Specialist: the next visit with the status transitions allowed by the backend. */
 export function NextClientCard({ appointment: a }: { appointment: Appointment | undefined }) {
   const { updateStatus } = useAppointmentMutations();
 

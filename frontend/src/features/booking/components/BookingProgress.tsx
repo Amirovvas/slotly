@@ -5,7 +5,6 @@ import styles from "./BookingProgress.module.scss";
 
 const steps = ["Выбор услуги", "Ваши данные", "Подтверждение"];
 
-/** Figma booking progress: done (brand + check) → current (primary + number) → upcoming (muted). */
 export function BookingProgress({ current }: { current: 1 | 2 | 3 }) {
   return (
     <ol className={styles.progress} aria-label="Шаги записи">

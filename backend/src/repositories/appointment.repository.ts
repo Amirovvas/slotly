@@ -18,7 +18,6 @@ export type AppointmentWithRelations = Prisma.AppointmentGetPayload<{ include: t
 export const appointmentRepository = {
   findById: (id: string, db: Db = prisma) => db.appointment.findUnique({ where: { id }, include: appointmentInclude }),
 
-  /** Active appointments of the given specialists overlapping [from, to). */
   findBusy: (specialistIds: string[], from: Date, to: Date, excludeId: string | undefined, db: Db = prisma) =>
     db.appointment.findMany({
       where: {
@@ -31,7 +30,6 @@ export const appointmentRepository = {
       select: { specialistId: true, startAt: true, endAt: true },
     }),
 
-  /** Unexpired slot holds (waitlist offers) overlapping [from, to). */
   findActiveHolds: (specialistIds: string[], from: Date, to: Date, now: Date, exceptCustomerId: string | undefined, db: Db = prisma) =>
     db.slotHold.findMany({
       where: {
@@ -47,7 +45,6 @@ export const appointmentRepository = {
   create: (data: Prisma.AppointmentUncheckedCreateInput, db: Db) =>
     db.appointment.create({ data, include: appointmentInclude }),
 
-  /** Insert without relation loading — one round trip inside the booking transaction. */
   createPlain: (data: Prisma.AppointmentUncheckedCreateInput, db: Db) => db.appointment.create({ data }),
 
   update: (id: string, data: Prisma.AppointmentUncheckedUpdateInput, db: Db) =>
@@ -66,15 +63,12 @@ export const appointmentRepository = {
   events: (appointmentId: string, db: Db = prisma) =>
     db.appointmentEvent.findMany({ where: { appointmentId }, orderBy: { createdAt: "asc" } }),
 
-  /** Serialise booking attempts per specialist within a transaction. */
   lockSpecialist: (specialistId: string, db: Db) =>
     db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${specialistId}::text, 0))`,
 
-  /** Conditional update — returns count 0 if another worker already sent it. */
   markReminderSent: (id: string, now: Date, db: Db) =>
     db.appointment.updateMany({ where: { id, reminderSentAt: null }, data: { reminderSentAt: now } }),
 
-  /** Upcoming appointments needing a reminder (for the reminder job). */
   dueForReminder: (from: Date, to: Date, db: Db = prisma) =>
     db.appointment.findMany({
       where: { status: { in: ACTIVE_STATUSES }, reminderSentAt: null, startAt: { gte: from, lt: to } },

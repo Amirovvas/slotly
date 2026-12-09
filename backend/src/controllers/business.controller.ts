@@ -45,7 +45,6 @@ export const businessController = {
     sendSuccess(res, await businessService.list(listBusinessesQuery.parse(req.query)));
   }) satisfies RequestHandler,
 
-  /** :businessId accepts a UUID or a slug. */
   get: (async (req, res) => {
     const idOrSlug = z.string().min(1).max(100).parse(req.params.businessId);
     sendSuccess(res, await businessService.get(idOrSlug, req.user));
@@ -72,7 +71,6 @@ export const businessController = {
     sendSuccess(res, null, "Business archived");
   }) satisfies RequestHandler,
 
-  // Branches
   listBranches: (async (req, res) => {
     const { businessId } = businessParam.parse(req.params);
     sendSuccess(res, await branchService.list(businessId, req.user));
@@ -109,7 +107,6 @@ export const businessController = {
     sendSuccess(res, await scheduleService.addBranchException(currentUser(req), branchId, scheduleExceptionBody.parse(req.body)), "Exception added", 201);
   }) satisfies RequestHandler,
 
-  // Services
   listServices: (async (req, res) => {
     const { businessId } = businessParam.parse(req.params);
     sendSuccess(res, await catalogService.list(businessId, req.user));
@@ -131,7 +128,6 @@ export const businessController = {
     sendSuccess(res, null, "Service deactivated");
   }) satisfies RequestHandler,
 
-  // Specialists
   listSpecialists: (async (req, res) => {
     const { businessId } = businessParam.parse(req.params);
     sendSuccess(res, await specialistService.list(businessId, listSpecialistsQuery.parse(req.query), req.user));
@@ -178,7 +174,6 @@ export const businessController = {
     sendSuccess(res, null, "Exception removed");
   }) satisfies RequestHandler,
 
-  // Reviews & loyalty program (business-scoped)
   listReviews: (async (req, res) => {
     const { businessId } = businessParam.parse(req.params);
     sendSuccess(res, await reviewService.list(businessId, paginationSchema.parse(req.query)));

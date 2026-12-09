@@ -6,9 +6,7 @@ import { useAppointments } from "../api";
 import { CustomerAppointmentCard } from "./CustomerAppointmentCard";
 import styles from "@/app/(app)/customer/customer.module.scss";
 
-/** Upcoming (active, in the future) or past/cancelled appointments of the current customer. */
 export function CustomerAppointmentsList({ mode }: { mode: "upcoming" | "past" }) {
-  // "now" is fixed per mount so the query key stays stable.
   const [now] = useState(() => new Date().toISOString());
   const query = useAppointments(
     mode === "upcoming"

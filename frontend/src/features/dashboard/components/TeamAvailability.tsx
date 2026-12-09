@@ -14,7 +14,6 @@ interface Props {
   manageHref: string;
 }
 
-/** Figma "Team availability" card — live free slots of a specialist for tomorrow. */
 export function TeamAvailability({ businessId, branchId, timezone, manageHref }: Props) {
   const team = useSpecialists(businessId, { branchId });
   const [specialistId, setSpecialistId] = useState<string>("");

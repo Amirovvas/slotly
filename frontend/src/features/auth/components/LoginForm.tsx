@@ -33,7 +33,6 @@ export function LoginForm() {
       setError(authErrorMessage(authError, "Неверный email или пароль."));
       return;
     }
-    // Only same-site relative paths are allowed as redirect targets (no open redirect).
     router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
     router.refresh();
   };

@@ -23,13 +23,11 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return;
   }
 
-  // Body over the parser limit (e.g. images > 5 MB)
   if ((err as { type?: string })?.type === "entity.too.large") {
     res.status(413).json({ success: false, message: "File is too large", errors: [] });
     return;
   }
 
-  // Malformed JSON body from express.json()
   if (err instanceof SyntaxError && "body" in err) {
     res.status(400).json({ success: false, message: "Malformed JSON body", errors: [] });
     return;
@@ -37,7 +35,6 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
 
   logger.error({ err, method: req.method, url: req.originalUrl }, "Unhandled error");
 
-  // Never leak internals (stack, SQL, secrets) in production.
   res.status(500).json({
     success: false,
     message: "Internal server error",

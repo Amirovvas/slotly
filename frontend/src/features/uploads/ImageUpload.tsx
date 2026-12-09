@@ -11,12 +11,10 @@ interface Props {
   targetId?: string;
   currentUrl: string | null | undefined;
   label: string;
-  /** "cover" = wide preview, "square" = logo/service, "avatar" = round person photo */
   shape?: "cover" | "square" | "avatar";
   name?: string;
 }
 
-/** Image picker with client-side checks (UX only) and upload through the API. */
 export function ImageUpload({ kind, targetId, currentUrl, label, shape = "square", name = "" }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useUpload(kind, targetId);

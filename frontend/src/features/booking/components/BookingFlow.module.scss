@@ -1,6 +1,5 @@
 @use "abstracts" as *;
 
-// Figma "03 · Booking and checkout": content 1280 (x=80), form 784 + 40 gap + summary 456
 .page {
   max-width: 1280px;
   margin-inline: auto;
@@ -147,7 +146,6 @@
   }
 }
 
-// 7 × 96 day cards, 9px gaps
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -209,10 +207,8 @@
   }
 }
 
-// 5 × 136 slots, 12px gaps
 .slots {
   display: grid;
-  // Phones: 4 per row keeps a full day of slots to a few screens, not one long column.
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-top: 16px;
@@ -334,7 +330,6 @@
   color: $color-text-muted;
 }
 
-// Success state
 .success {
   display: flex;
   flex-direction: column;
@@ -372,7 +367,6 @@
   margin-top: 24px;
 }
 
-// Summary card (456 wide)
 .summary {
   background: $color-surface;
   border: 1px solid $color-border;

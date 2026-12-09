@@ -14,10 +14,8 @@ interface Props {
   onRetry?: () => void;
   query: string;
   onQueryChange: (q: string) => void;
-  /** Specialists don't see spend data — only what they need for the visit. */
 }
 
-/** Clients table + detail panel. */
 export function ClientsView({ clients, isPending, error, onRetry, query, onQueryChange }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = clients?.find((c) => c.id === selectedId) ?? clients?.[0];
@@ -101,7 +99,6 @@ export function ClientsView({ clients, isPending, error, onRetry, query, onQuery
   );
 }
 
-/** Debounced search value helper for client lists. */
 export function useSearchState() {
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);

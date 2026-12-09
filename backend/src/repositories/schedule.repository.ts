@@ -9,11 +9,6 @@ export interface WeeklyRow {
   isWorking: boolean;
 }
 
-/**
- * Starting week for a new branch: Mon–Sat 09:00–20:00, Sunday off. Without branch
- * hours no slot can ever be offered, so a fresh studio would be unbookable until the
- * owner found the hours editor. The owner can change it any time.
- */
 export const DEFAULT_BRANCH_WEEK: WeeklyRow[] = [1, 2, 3, 4, 5, 6, 7].map((dayOfWeek) => ({
   dayOfWeek,
   startMinute: 9 * 60,
@@ -22,18 +17,15 @@ export const DEFAULT_BRANCH_WEEK: WeeklyRow[] = [1, 2, 3, 4, 5, 6, 7].map((dayOf
 }));
 
 export const scheduleRepository = {
-  /** Branch-level hours (specialistId null). */
   branchHours: (branchId: string, db: Db = prisma) =>
     db.workingHours.findMany({ where: { branchId, specialistId: null }, orderBy: { dayOfWeek: "asc" } }),
 
   specialistHours: (specialistId: string, db: Db = prisma) =>
     db.workingHours.findMany({ where: { specialistId }, orderBy: { dayOfWeek: "asc" } }),
 
-  /** Weekly hours of several specialists in one query (availability). */
   hoursForSpecialists: (specialistIds: string[], db: Db = prisma) =>
     db.workingHours.findMany({ where: { specialistId: { in: specialistIds } } }),
 
-  /** Exceptions of a day for a branch and several specialists in one query (availability). */
   exceptionsForDayMany: (filter: { branchId: string; specialistIds: string[]; date: Date }, db: Db = prisma) =>
     db.scheduleException.findMany({
       where: {
@@ -42,7 +34,6 @@ export const scheduleRepository = {
       },
     }),
 
-  /** Replace the whole week atomically (call inside a transaction). */
   async replaceWeek(scope: { branchId: string; specialistId: string | null }, rows: WeeklyRow[], db: Db) {
     await db.workingHours.deleteMany({ where: { branchId: scope.branchId, specialistId: scope.specialistId } });
     if (rows.length) {

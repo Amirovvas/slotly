@@ -16,7 +16,6 @@ export const userRepository = {
   findByEmail: (email: string, db: Db = prisma) =>
     db.user.findUnique({ where: { email: email.toLowerCase() }, include: withAccess }),
 
-  /** First sign-in: create profile with the CUSTOMER role. */
   createWithCustomerRole: (
     data: { supabaseUserId: string; email: string; fullName: string; phone?: string },
     db: Db = prisma,
@@ -29,7 +28,6 @@ export const userRepository = {
   update: (id: string, data: { fullName?: string; phone?: string | null; avatarUrl?: string | null }, db: Db = prisma) =>
     db.user.update({ where: { id }, data, include: withAccess }),
 
-  /** Idempotent role grant. */
   grantRole: (userId: string, role: Role, db: Db = prisma) =>
     db.userRole.upsert({
       where: { userId_role: { userId, role } },

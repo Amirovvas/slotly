@@ -1,5 +1,3 @@
-// Shared API response contract — must match backend/src/utils/response.ts.
-
 export interface ApiSuccessResponse<T> {
   success: true;
   data: T;

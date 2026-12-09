@@ -9,22 +9,17 @@ import { loadCurrentUserIfAny, requireAuth, requireRole } from "../middlewares/c
 import { strictRateLimiter } from "../middlewares/rate-limit.js";
 import { healthRouter } from "./health.routes.js";
 
-/** Public endpoints that personalise the response when a valid token is present. */
 const optionalAuth: RequestHandler[] = [optionalAuthenticate, loadCurrentUserIfAny];
 const auth = requireAuth;
 
-// Mounted at /api/v1. Every protected route verifies the Supabase JWT and loads
-// roles from OUR database; resource-level permissions are checked in services.
 export const apiRouter = Router();
 
 apiRouter.use("/health", healthRouter);
 
-// ── Auth & account ───────────────────────────────────────────────────
 apiRouter.get("/auth/me", auth, account.me);
 apiRouter.get("/users/me", auth, account.me);
 apiRouter.patch("/users/me", auth, account.updateMe);
 
-// ── Catalog (public reads) ───────────────────────────────────────────
 apiRouter.get("/categories", biz.categories);
 apiRouter.get("/cities", biz.cities);
 apiRouter.get("/businesses", biz.list);
@@ -61,7 +56,6 @@ apiRouter.get("/businesses/:businessId/reviews", biz.listReviews);
 apiRouter.get("/businesses/:businessId/loyalty-program", biz.getLoyaltyProgram);
 apiRouter.put("/businesses/:businessId/loyalty-program", auth, requireRole("BUSINESS_OWNER"), biz.setLoyaltyProgram);
 
-// ── Booking ──────────────────────────────────────────────────────────
 apiRouter.get("/availability", booking.availability);
 apiRouter.post("/appointments", strictRateLimiter, auth, booking.create);
 apiRouter.get("/appointments", auth, booking.list);
@@ -71,29 +65,23 @@ apiRouter.patch("/appointments/:appointmentId", auth, booking.update);
 apiRouter.post("/appointments/:appointmentId/cancel", auth, booking.cancel);
 apiRouter.post("/appointments/:appointmentId/reschedule", strictRateLimiter, auth, booking.reschedule);
 
-// ── Favorites ────────────────────────────────────────────────────────
 apiRouter.get("/favorites", auth, account.listFavorites);
 apiRouter.post("/favorites/:businessId", auth, account.addFavorite);
 apiRouter.delete("/favorites/:businessId", auth, account.removeFavorite);
 
-// ── Reviews ──────────────────────────────────────────────────────────
 apiRouter.post("/reviews", strictRateLimiter, auth, eng.createReview);
 apiRouter.post("/reviews/:reviewId/reply", auth, eng.replyReview);
 
-// ── Waitlist ─────────────────────────────────────────────────────────
 apiRouter.post("/waitlist", auth, eng.joinWaitlist);
 apiRouter.get("/waitlist", auth, eng.listWaitlist);
 apiRouter.delete("/waitlist/:waitlistId", auth, eng.leaveWaitlist);
 apiRouter.post("/waitlist/:waitlistId/accept", strictRateLimiter, auth, eng.acceptWaitlistOffer);
 
-// ── Loyalty ──────────────────────────────────────────────────────────
 apiRouter.get("/loyalty", auth, eng.loyaltyBalances);
 apiRouter.get("/loyalty/transactions", auth, eng.loyaltyTransactions);
 
-// ── Uploads (raw image body; parsed by express.raw in app.ts) ─────────
 apiRouter.post("/uploads", strictRateLimiter, auth, uploadController.upload);
 
-// ── Notifications ────────────────────────────────────────────────────
 apiRouter.get("/notifications", auth, account.listNotifications);
 apiRouter.patch("/notifications/read-all", auth, account.readAllNotifications);
 apiRouter.patch("/notifications/:notificationId/read", auth, account.readNotification);

@@ -5,7 +5,7 @@ Fullstack appointment booking and business management platform for customers, bu
 | App | Stack | Port |
 | --- | --- | --- |
 | `frontend/` | Next.js 16 (App Router), React 19, TypeScript, SCSS Modules, TanStack Query, Axios, React Hook Form, Zod, date-fns, Supabase SSR | 3000 |
-| `backend/` | Node.js, Express 5, TypeScript (ESM), Prisma 7 (`@prisma/adapter-pg`), Zod, Helmet, CORS, express-rate-limit, Pino, Vitest + Supertest | 5000 |
+| `backend/` | Node.js, Express 5, TypeScript (ESM), Prisma 7 (`@prisma/adapter-pg`), Zod, Helmet, CORS, express-rate-limit, Pino | 5000 |
 
 Database, auth and storage: **Supabase** (PostgreSQL, Auth, Storage).
 
@@ -40,7 +40,6 @@ cd frontend && npm run dev     # http://localhost:3000
 | Build | `npm run build` | `npm run build` |
 | Typecheck | `npm run typecheck` | `npm run typecheck` |
 | Lint | `npm run lint` | `npm run lint` |
-| Tests | `npm test` | — |
 | Prisma | `npm run prisma:migrate`, `prisma:generate`, `prisma:studio` | — |
 
 ## Documentation

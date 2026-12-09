@@ -1,6 +1,5 @@
 @use "abstracts" as *;
 
-// Shared styles for informational pages (for-business, help, terms, privacy).
 .page {
   display: flex;
   flex-direction: column;
@@ -71,7 +70,6 @@
   }
 }
 
-// Plain two-column list with rules between rows — reads like a spec sheet, not a tile wall.
 .features {
   display: grid;
   margin-top: 12px;

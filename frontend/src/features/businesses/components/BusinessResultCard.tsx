@@ -12,7 +12,6 @@ import type { BusinessListItem } from "@/types/api-models";
 import { useAvailability } from "../api";
 import styles from "./BusinessResultCard.module.scss";
 
-/** Figma "Service directory" result card: 1052 × 208, with live next slots. */
 export function BusinessResultCard({ business, date }: { business: BusinessListItem; date?: string }) {
   const service = business.services[0];
   const branch = business.branches[0];
@@ -110,7 +109,6 @@ export function BusinessResultCard({ business, date }: { business: BusinessListI
   );
 }
 
-/** "Сегодня" / "Завтра" / "Суббота, 5 декабря" for a branch-local day. */
 function dayName(day: string, timeZone: string) {
   if (day === todayInZone(timeZone)) return "Сегодня";
   if (day === tomorrowIn(timeZone)) return "Завтра";

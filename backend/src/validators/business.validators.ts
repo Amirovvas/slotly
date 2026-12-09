@@ -34,7 +34,6 @@ export const createBusinessBody = z.object({
   logoUrl: url.optional(),
   coverUrl: url.optional(),
   currency: z.string().length(3).toUpperCase().default("KGS"),
-  // The first branch is created together with the business.
   branch: z.object({
     name: trimmed(1, 120),
     address: trimmed(3, 300),
@@ -81,9 +80,7 @@ export const serviceBody = z.object({
 export const updateServiceBody = serviceBody.partial();
 
 export const createSpecialistBody = z.object({
-  /** Existing Slotly user is linked; otherwise an account is created with a temporary password. */
   email: z.email().transform((v) => v.toLowerCase()),
-  /** Required only when the email has no Slotly account yet (name for the new profile). */
   fullName: trimmed(2, 120).optional(),
   branchId: uuid,
   position: trimmed(2, 80),

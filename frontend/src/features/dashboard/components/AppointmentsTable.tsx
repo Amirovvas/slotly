@@ -23,7 +23,6 @@ interface Props {
 
 type Action = "CONFIRMED" | "COMPLETED" | "NO_SHOW" | "CANCEL";
 
-/** Allowed actions mirror the backend state machine (the server re-checks). */
 function actionsFor(a: Appointment): { value: Action; label: string }[] {
   const started = new Date(a.startAt) <= new Date();
   if (a.status === "PENDING") return [{ value: "CONFIRMED", label: "Подтвердить" }, { value: "CANCEL", label: "Отменить" }];
@@ -36,7 +35,6 @@ function actionsFor(a: Appointment): { value: Action; label: string }[] {
   return [];
 }
 
-/** Figma "Appointment schedule" card. */
 export function AppointmentsTable({ title, appointments, isPending, error, onRetry, calendarHref, showSpecialist = true, showDate, tools }: Props) {
   const { updateStatus, cancel } = useAppointmentMutations();
   const count = appointments?.length ?? 0;

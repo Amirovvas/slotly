@@ -2,14 +2,12 @@ import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import type { Db } from "../types/db.js";
 
-// ── Loyalty ───────────────────────────────────────────────────────────
 export const loyaltyRepository = {
   programForBusiness: (businessId: string, db: Db = prisma) => db.loyaltyProgram.findUnique({ where: { businessId } }),
 
   upsertProgram: (businessId: string, data: { name: string; pointsPerUnit: number; isActive: boolean }, db: Db = prisma) =>
     db.loyaltyProgram.upsert({ where: { businessId }, create: { businessId, ...data }, update: data }),
 
-  /** ON CONFLICT (appointment_id, type) DO NOTHING → a reward is never duplicated. */
   insertOnce: (data: Prisma.LoyaltyTransactionCreateManyInput, db: Db) =>
     db.loyaltyTransaction.createMany({ data: [data], skipDuplicates: true }),
 
@@ -36,12 +34,10 @@ export const loyaltyRepository = {
     return { items, total };
   },
 
-  /** Serialise balance changes of one (customer, business) wallet. */
   lockWallet: (customerId: string, businessId: string, db: Db) =>
     db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${customerId}:${businessId}`}::text, 1))`,
 };
 
-// ── Reviews ───────────────────────────────────────────────────────────
 export const reviewRepository = {
   async listByBusiness(businessId: string, opts: { skip: number; take: number }, db: Db = prisma) {
     const where = { businessId };
@@ -66,7 +62,6 @@ export const reviewRepository = {
   update: (id: string, data: Prisma.ReviewUncheckedUpdateInput, db: Db = prisma) => db.review.update({ where: { id }, data }),
 };
 
-// ── Favorites ─────────────────────────────────────────────────────────
 export const favoriteRepository = {
   list: (customerId: string, db: Db = prisma) =>
     db.favorite.findMany({
@@ -83,7 +78,6 @@ export const favoriteRepository = {
   remove: (customerId: string, businessId: string, db: Db = prisma) => db.favorite.deleteMany({ where: { customerId, businessId } }),
 };
 
-// ── Waitlist & slot holds ─────────────────────────────────────────────
 export const waitlistRepository = {
   create: (data: Prisma.WaitlistUncheckedCreateInput, db: Db = prisma) => db.waitlist.create({ data }),
   findById: (id: string, db: Db = prisma) => db.waitlist.findUnique({ where: { id }, include: { business: { select: { name: true } }, service: { select: { name: true } } } }),
@@ -100,7 +94,6 @@ export const waitlistRepository = {
         customer: { select: { id: true, fullName: true } },
       },
     }),
-  /** Oldest WAITING entry matching a freed slot. */
   findCandidate: (filter: { branchId: string; serviceId: string; specialistId: string; date: Date; minute: number }, db: Db = prisma) =>
     db.waitlist.findFirst({
       where: {

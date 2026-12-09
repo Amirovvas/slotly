@@ -16,12 +16,6 @@ export const toCurrentUser = (user: UserWithAccess): CurrentUser => ({
 });
 
 export const userService = {
-  /**
-   * Resolve the application user for a verified Supabase identity, creating
-   * the profile on first sign-in. New users always start as CUSTOMER; other
-   * roles are granted by server-side actions (creating a business, being added
-   * as a specialist) — never from client-supplied metadata.
-   */
   async syncFromIdentity(identity: AuthIdentity): Promise<CurrentUser> {
     const cached = getCachedCurrentUser(identity.supabaseUserId);
     if (cached) return cached;
@@ -44,7 +38,6 @@ export const userService = {
       });
       return toCurrentUser(created);
     } catch (err) {
-      // Two parallel first requests: the other one created the row.
       if (isUniqueViolation(err)) {
         const again = await userRepository.findBySupabaseId(identity.supabaseUserId);
         if (again) return toCurrentUser(again);
@@ -63,7 +56,6 @@ export const userService = {
     ]);
     return {
       ...serializeProfile(user),
-      // Specialist records of this user (needed by the specialist dashboard).
       employees,
       memberships: user.memberships.map((m) => ({ ...m, businessName: businesses.find((b) => b.id === m.businessId)?.name ?? "" })),
     };

@@ -73,9 +73,6 @@ h4 {
   outline-offset: 2px;
 }
 
-// Text fields sit inside a styled control that shows the focus ring itself
-// (`.control:focus-within`, search bar, textarea). A second outline on the bare
-// <input> drew an inner rectangle inside the rounded field.
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus-visible,
 select:focus-visible,
 textarea:focus-visible {

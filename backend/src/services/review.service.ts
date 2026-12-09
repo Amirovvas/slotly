@@ -10,7 +10,6 @@ import { paginated, toSkipTake, type Pagination } from "../utils/pagination.js";
 import { accessService, MANAGE_ROLES } from "./access.service.js";
 import { notificationService } from "./notification.service.js";
 
-/** Verified-review rule (pure, unit-tested). Returns an error message or null. */
 export function reviewEligibility(
   userId: string,
   appointment: { customerId: string; businessId: string; status: AppointmentStatus } | null,

@@ -38,7 +38,6 @@ export function serializeAppointment(a: AppointmentWithRelations) {
     cancellationReason: a.cancellationReason,
     cancelledAt: a.cancelledAt,
     business: a.business,
-    /** Customers may cancel/reschedule themselves until this moment; staff are not limited. */
     customerChangeDeadline: customerChangeDeadline(a.startAt, a.business.cancellationWindowHours),
     branch: a.branch,
     service: a.service,
@@ -49,7 +48,6 @@ export function serializeAppointment(a: AppointmentWithRelations) {
   };
 }
 
-/** How the current user relates to an appointment (null → no access). */
 function resolveActor(user: CurrentUser, a: { customerId: string; businessId: string; specialist: { userId: string } }): Actor | null {
   const membership = accessService.membershipRole(user, a.businessId);
   if (membership === "OWNER" || membership === "MANAGER") return { kind: "STAFF", role: membership };
@@ -58,10 +56,6 @@ function resolveActor(user: CurrentUser, a: { customerId: string; businessId: st
   return null;
 }
 
-/**
- * Two-phase slot check. Phase 1 (outside the transaction): context + schedule.
- * Phase 2 (inside, after the specialist lock): busy intervals → exact slot.
- */
 async function prepareSlotCheck(params: { branchId: string; serviceId: string; specialistId: string; startAt: Date }) {
   const ctx = await availabilityService.loadContext({ branchId: params.branchId, serviceId: params.serviceId, specialistId: params.specialistId });
   const { day } = utcToZoned(params.startAt, ctx.branch.timezone);
@@ -82,17 +76,10 @@ async function assertSlotFree(
   return slot;
 }
 
-/** Remote DBs add latency per query and concurrent bookings queue on the lock → generous limits. */
 const BOOKING_TX = { maxWait: 20_000, timeout: 30_000 } as const;
 
 export const appointmentService = {
-  /**
-   * Booking flow: validate → lock specialist → recompute availability →
-   * insert (exclusion constraint as the final guard) →
-   * notifications. Price always comes from the DB, never from the client.
-   */
   async create(user: CurrentUser, input: z.infer<typeof createAppointmentBody>, opts: { holdOwnerId?: string; tx?: Db } = {}) {
-    // Customers book only for themselves (staff booking on behalf of a client was removed).
     const customerId = user.id;
     const customerName = user.fullName;
 
@@ -164,7 +151,6 @@ export const appointmentService = {
     return appointmentRepository.events(id);
   },
 
-  /** Lists are always scoped server-side to what the user may see. */
   async list(user: CurrentUser, query: z.infer<typeof listAppointmentsQuery>) {
     const where: Prisma.AppointmentWhereInput = {
       ...(query.status && { status: { in: query.status } }),
@@ -189,7 +175,6 @@ export const appointmentService = {
     return paginated(items.map(serializeAppointment), total, query);
   },
 
-  /** Status change by staff / assigned specialist (customers only cancel via /cancel). */
   async update(user: CurrentUser, id: string, input: z.infer<typeof updateAppointmentBody>, now = new Date()) {
     const result = await prisma.$transaction(async (tx) => {
       const appointment = await appointmentRepository.findById(id, tx);
@@ -233,7 +218,6 @@ export const appointmentService = {
     if (!actorMaySet(actor, to)) throw AppError.forbidden();
   },
 
-  /** Cancel: policy check → status → notify → offer slot to waitlist. */
   async cancel(user: CurrentUser, id: string, reason: string | undefined, now = new Date()) {
     const result = await prisma.$transaction(async (tx) => {
       const appointment = await appointmentRepository.findById(id, tx);
@@ -274,14 +258,11 @@ export const appointmentService = {
       return updated;
     });
 
-    // Outside the transaction: offer the freed slot to the waitlist (best effort).
     await waitlistService.onSlotFreed(result).catch(() => undefined);
     return serializeAppointment(result);
   },
 
-  /** Reschedule: same availability rules (excluding this appointment), history preserved. */
   async reschedule(user: CurrentUser, id: string, input: z.infer<typeof rescheduleAppointmentBody>, now = new Date()) {
-    // Phase 1 (no lock): permissions, policy and the slow-changing schedule data.
     const appointment = await appointmentRepository.findById(id);
     if (!appointment) throw AppError.notFound("Appointment not found");
     const actor = resolveActor(user, appointment);
@@ -303,7 +284,6 @@ export const appointmentService = {
 
     try {
       const result = await prisma.$transaction(async (tx) => {
-        // Phase 2 (locked): re-check state, busy intervals, then write.
         await appointmentRepository.lockSpecialist(specialistId, tx);
         const current = await appointmentRepository.findById(id, tx);
         if (!current || (current.status !== "PENDING" && current.status !== "CONFIRMED") || current.startAt.getTime() !== appointment.startAt.getTime()) {

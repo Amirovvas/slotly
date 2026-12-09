@@ -32,7 +32,6 @@ interface Props {
   calendarHref: string;
 }
 
-/** Appointments page: period + status tabs + search over the scoped API list. */
 export function AppointmentsManager({ scope, businessId, timezone, calendarHref }: Props) {
   const [status, setStatus] = useState<string>("ALL");
   const [period, setPeriod] = useState<keyof typeof periods>("week");

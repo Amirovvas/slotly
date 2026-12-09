@@ -13,7 +13,6 @@ interface ModalProps {
   footer?: ReactNode;
 }
 
-/** Accessible modal built on the native <dialog> (focus trap + Esc handled by the browser). */
 export function Modal({ open, onClose, title, description, children, footer }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -30,7 +29,7 @@ export function Modal({ open, onClose, title, description, children, footer }: M
       className={styles.dialog}
       onClose={onClose}
       onClick={(e) => {
-        if (e.target === ref.current) onClose(); // click on backdrop
+        if (e.target === ref.current) onClose();
       }}
       aria-labelledby="modal-title"
     >

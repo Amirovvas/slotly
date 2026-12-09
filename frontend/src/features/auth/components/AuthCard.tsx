@@ -26,7 +26,6 @@ export function AuthCard({ title, description, icon, footer, children }: AuthCar
   );
 }
 
-/** Error / success banner shown above auth forms. */
 export function FormAlert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   return (
     <div className={tone === "error" ? styles.alertError : styles.alertSuccess} role={tone === "error" ? "alert" : "status"}>

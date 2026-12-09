@@ -11,7 +11,6 @@ import { appointmentService } from "./appointments/appointment.service.js";
 import { availabilityService } from "./availability/availability.service.js";
 import { notificationService } from "./notification.service.js";
 
-/** How long a customer has to accept a freed slot. */
 export const OFFER_TTL_MINUTES = 30;
 
 export const waitlistService = {
@@ -56,11 +55,6 @@ export const waitlistService = {
     });
   },
 
-  /**
-   * A slot was freed (cancel/reschedule): offer it to the oldest matching entry.
-   * The slot is held for OFFER_TTL_MINUTES; the booking is NOT created until the
-   * customer accepts.
-   */
   async onSlotFreed(appointment: { branchId: string; serviceId: string; specialistId: string; startAt: Date; endAt: Date; branch: { timezone: string } }, now = new Date()) {
     if (appointment.startAt <= now) return;
     const local = utcToZoned(appointment.startAt, appointment.branch.timezone);
@@ -100,7 +94,6 @@ export const waitlistService = {
     logger.info({ waitlistId: candidate.id }, "Waitlist offer sent");
   },
 
-  /** Accept an offer → regular booking flow (availability re-checked; own hold ignored). */
   async accept(user: CurrentUser, id: string, now = new Date()) {
     const entry = await waitlistRepository.findById(id);
     if (!entry || entry.customerId !== user.id) throw AppError.notFound("Waitlist entry not found");
@@ -122,7 +115,6 @@ export const waitlistService = {
     });
   },
 
-  /** Job: expired offers go back to WAITING and their holds are released. */
   async expireOffers(now = new Date()) {
     const expired = await waitlistRepository.expiredOffers(now);
     for (const { id } of expired) {

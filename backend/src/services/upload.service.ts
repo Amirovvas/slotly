@@ -24,7 +24,6 @@ const config: Record<UploadKind, { bucket: string; maxBytes: number }> = {
   avatar: { bucket: "avatars", maxBytes: 2 * MB },
 };
 
-/** Object path inside our bucket if `url` points to it (used to delete the replaced file). */
 function ownObjectPath(url: string | null | undefined, bucket: string) {
   if (!url) return null;
   const marker = `/storage/v1/object/public/${bucket}/`;
@@ -32,11 +31,6 @@ function ownObjectPath(url: string | null | undefined, bucket: string) {
   return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
 }
 
-/**
- * Image uploads: the API checks permissions, validates the real file type and
- * size, stores the file under a unique name with the secret key (bypasses RLS)
- * and saves the public URL on the entity. Clients can't write to Storage directly.
- */
 export const uploadService = {
   async upload(user: CurrentUser, kind: UploadKind, targetId: string | undefined, body: unknown) {
     if (!supabaseAdmin) throw new AppError(503, "File uploads are not configured");
@@ -47,7 +41,6 @@ export const uploadService = {
     const type = detectImageType(body);
     if (!type) throw AppError.badRequest("Only JPEG, PNG or WebP images are allowed");
 
-    // 1) Permission check + current URL (to clean up the replaced file).
     let ownerKey: string;
     let previousUrl: string | null;
     if (kind === "business-cover" || kind === "business-logo") {
@@ -69,13 +62,11 @@ export const uploadService = {
       ownerKey = specialist.businessId;
       previousUrl = specialist.photoUrl;
     } else {
-      // Avatar: always the caller's own profile — targetId is ignored.
       const me = await userRepository.findById(user.id);
       ownerKey = user.id;
       previousUrl = me?.avatarUrl ?? null;
     }
 
-    // 2) Store under a unique, non-guessable name.
     const path = `${ownerKey}/${randomUUID()}.${type.ext}`;
     const storage = supabaseAdmin.storage.from(bucket);
     const { error } = await storage.upload(path, body, { contentType: type.mime, upsert: false, cacheControl: "31536000" });
@@ -85,7 +76,6 @@ export const uploadService = {
     }
     const url = storage.getPublicUrl(path).data.publicUrl;
 
-    // 3) Save the URL on the entity; roll back the file if that fails.
     try {
       if (kind === "business-cover") await businessRepository.update(targetId!, { coverUrl: url });
       else if (kind === "business-logo") await businessRepository.update(targetId!, { logoUrl: url });
@@ -97,7 +87,6 @@ export const uploadService = {
       throw err;
     }
 
-    // 4) Best-effort cleanup of the replaced file (only if it lived in our bucket).
     const oldPath = ownObjectPath(previousUrl, bucket);
     if (oldPath) await storage.remove([oldPath]).catch((err) => logger.warn({ err, oldPath }, "Old file cleanup failed"));
 

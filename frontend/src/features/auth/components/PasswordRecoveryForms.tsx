@@ -27,7 +27,6 @@ export function ForgotPasswordForm() {
   const onSubmit = async ({ email }: ForgotPasswordValues) => {
     const supabase = createClient();
     await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-    // Same message whether or not the email exists — don't leak account existence.
     setSent(true);
   };
 

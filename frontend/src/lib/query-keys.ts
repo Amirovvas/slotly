@@ -1,4 +1,3 @@
-// Central query keys — invalidate by prefix (e.g. ["appointments"]) after mutations.
 export const qk = {
   me: ["me"] as const,
   categories: ["categories"] as const,

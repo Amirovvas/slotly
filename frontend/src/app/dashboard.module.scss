@@ -1,6 +1,5 @@
 @use "abstracts" as *;
 
-// Shared layout helpers for owner & specialist pages.
 .page {
   display: flex;
   flex-direction: column;
@@ -13,7 +12,6 @@
   margin-top: 4px;
 }
 
-// Figma: table 752 + 24 gap + availability 344
 .split {
   display: grid;
   gap: $space-6;

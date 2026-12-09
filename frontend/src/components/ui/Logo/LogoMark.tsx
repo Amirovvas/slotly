@@ -1,5 +1,3 @@
-// Slotly app icon — emerald rounded square with the "interlocking slots" mark.
-// Geometry taken from the Figma symbol (36×36).
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">

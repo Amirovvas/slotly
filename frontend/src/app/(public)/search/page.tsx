@@ -6,7 +6,6 @@ export const metadata: Metadata = { title: "Каталог мастеров" };
 
 export default function SearchPage() {
   return (
-    // DirectoryView reads ?q= / ?category= on the client → needs a Suspense boundary.
     <Suspense>
       <DirectoryView />
     </Suspense>

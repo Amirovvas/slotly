@@ -24,7 +24,6 @@ export function CustomerAppointmentCard({ appointment: a }: { appointment: Appoi
   const tz = a.branch.timezone;
   const statusMeta = appointmentStatusMeta[a.status];
   const upcoming = isActiveStatus(a.status) && new Date(a.startAt) > new Date();
-  // The server enforces the studio's cancellation window; hide actions it would reject.
   const changeable = upcoming && new Date() <= new Date(a.customerChangeDeadline);
   const deadline = `${formatDayInZone(a.customerChangeDeadline, tz)}, ${formatTimeInZone(a.customerChangeDeadline, tz)}`;
 

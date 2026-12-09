@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Avatar, ClientOnly, CoverImage, ErrorState, Icon, LoadingRows, Logo, Skeleton } from "@/components/ui";
 import { useNotifications } from "@/features/account/api";
-import { homeFor, useMe, useSignOut } from "@/features/auth/hooks";
+import { homeFor, useManagedBusiness, useMe, useSignOut } from "@/features/auth/hooks";
+import { selectBusiness } from "@/features/auth/selected-business";
 import { useBusiness } from "@/features/businesses/api";
 import { CreateBusinessOnboarding } from "@/features/dashboard/components/CreateBusinessOnboarding";
 import { NotSpecialist } from "@/features/dashboard/components/NotSpecialist";
@@ -16,7 +17,6 @@ import styles from "./DashboardShell.module.scss";
 
 const configs = { owner: ownerShell, specialist: specialistShell };
 
-/** Figma "04 · Business dashboard" shell: 240px sidebar + 88px header. */
 export function DashboardShell({ area, children }: { area: keyof typeof configs; children: ReactNode }) {
   const config = configs[area];
   const pathname = usePathname();
@@ -24,15 +24,14 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
   const me = useMe();
   const signOut = useSignOut();
 
-  // Which business this area works with.
+  const managedBusiness = useManagedBusiness();
   const membership =
-    area === "owner"
-      ? me.data?.memberships.find((m) => m.role === "OWNER" || m.role === "MANAGER")
-      : me.data?.memberships.find((m) => m.businessId === me.data?.employees[0]?.businessId);
+    area === "owner" ? managedBusiness.membership : me.data?.memberships.find((m) => m.businessId === me.data?.employees[0]?.businessId);
+  const switchable = area === "owner" ? managedBusiness.managed : [];
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const business = useBusiness(membership?.businessId);
   const notifications = useNotifications({}, me.isSignedIn);
 
-  // Drawer is open "for a given path" → navigating closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
@@ -41,8 +40,6 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
   const current = [...config.main, ...config.footer].find(isActive);
   const unread = notifications.data?.unread ?? 0;
 
-  // Dashboard pages are client components (no `metadata` export), so the tab title was
-  // always the layout default. Name the tab after the open section instead.
   const sectionTitle = current?.label ?? (pathname.endsWith("/notifications") ? "Уведомления" : null);
   useEffect(() => {
     if (sectionTitle) document.title = `${sectionTitle} · ${area === "owner" ? "Кабинет" : "Мастер"} | Slotly`;
@@ -60,8 +57,6 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
     </Link>
   );
 
-  // Each role has one dashboard: a specialist who opens /owner (or an owner who opens
-  // /specialist) is sent to their own area instead of seeing the other one's empty state.
   const home = me.data ? homeFor(me.data, me.session) : null;
   const wrongArea = (area === "owner" && !membership && home === "/specialist") || (area === "specialist" && me.data?.employees.length === 0 && home === "/owner");
   useEffect(() => {
@@ -74,9 +69,6 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
   else if (area === "owner" && !membership) gate = <CreateBusinessOnboarding />;
   else if (area === "specialist" && me.data.employees.length === 0) gate = <NotSpecialist />;
 
-  // The page segment must always be rendered: Next 16 instant-navigation validation
-  // reports a "dropped segment" if the layout swaps `children` out. While a gate is shown
-  // the page stays mounted but hidden (its queries are disabled until ids exist).
   const content = gate ? (
     <>
       {gate}
@@ -93,7 +85,13 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
           <Logo href={config.root} />
         </div>
 
-        <div className={styles.switcher}>
+        <div className={styles.switcherWrap}>
+        <SwitcherRoot
+          className={styles.switcher}
+          interactive={switchable.length > 1}
+          open={switcherOpen}
+          onToggle={() => setSwitcherOpen((v) => !v)}
+        >
           <span className={styles.switcherPhoto}>
             <CoverImage src={business.data?.logoUrl ?? business.data?.coverUrl} sizes="80px" />
           </span>
@@ -103,6 +101,29 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
               {business.data?.branches[0] ? `${business.data.branches[0].city}, ${business.data.branches[0].name}` : " "}
             </span>
           </span>
+          {switchable.length > 1 && <Icon name="chevronDown" size={16} className={clsx(styles.switcherChevron, switcherOpen && styles.switcherChevronOpen)} />}
+        </SwitcherRoot>
+        {switcherOpen && switchable.length > 1 && (
+          <ul className={styles.switcherMenu} role="listbox" aria-label="Ваши студии">
+            {switchable.map((m) => (
+              <li key={m.businessId}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={m.businessId === membership?.businessId}
+                  className={clsx(styles.switcherOption, m.businessId === membership?.businessId && styles.switcherOptionActive)}
+                  onClick={() => {
+                    selectBusiness(m.businessId);
+                    setSwitcherOpen(false);
+                  }}
+                >
+                  <span className={styles.switcherOptionName}>{m.businessName}</span>
+                  {m.businessId === membership?.businessId && <Icon name="check" size={14} />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         </div>
 
         <p className={styles.sectionLabel}>{config.workspaceLabel}</p>
@@ -158,8 +179,6 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
             </Link>
           </div>
         </header>
-        {/* No <ClientOnly> here: it would drop the page segment on the server. Pages that read
-            the current time at the top level wrap themselves in <ClientOnly>. */}
         <main className={styles.main}>{content}</main>
       </div>
     </div>
@@ -168,4 +187,25 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
 
 function Today() {
   return <>{capitalize(new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(new Date()))}</>;
+}
+
+function SwitcherRoot({
+  className,
+  interactive,
+  open,
+  onToggle,
+  children,
+}: {
+  className: string;
+  interactive: boolean;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  if (!interactive) return <div className={className}>{children}</div>;
+  return (
+    <button type="button" className={className} aria-haspopup="listbox" aria-expanded={open} aria-label="Сменить студию" onClick={onToggle}>
+      {children}
+    </button>
+  );
 }

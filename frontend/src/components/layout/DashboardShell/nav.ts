@@ -7,7 +7,6 @@ export interface NavItem {
 }
 
 export interface ShellConfig {
-  /** Root path, e.g. "/owner" — used for breadcrumbs and the "Обзор" item */
   root: string;
   workspaceLabel: string;
   roleLabel: string;

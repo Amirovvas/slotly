@@ -30,7 +30,6 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-/** First run for owners: create the business with its first branch (POST /businesses). */
 export function CreateBusinessOnboarding() {
   const categories = useCategories();
   const { createBusiness } = useBusinessMutations();

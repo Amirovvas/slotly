@@ -21,7 +21,6 @@
   }
 }
 
-// Figma: search starts at x=280 → brand column 232px wide
 .brand {
   flex-shrink: 0;
 
@@ -76,7 +75,6 @@
   min-width: 142px;
 }
 
-// App variant: centered links (Figma 03: "Каталог", "Мои записи")
 .appNav {
   display: none;
   align-items: center;

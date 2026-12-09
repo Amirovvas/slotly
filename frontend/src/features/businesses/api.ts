@@ -28,7 +28,6 @@ export interface BusinessesParams {
   limit?: number;
 }
 
-// ── Queries ───────────────────────────────────────────────────────────
 export const useCategories = () =>
   useQuery({ queryKey: qk.categories, queryFn: () => http.get<Category[]>("/categories"), staleTime: 60 * 60_000 });
 
@@ -41,8 +40,6 @@ export const useBusinesses = (params: BusinessesParams) =>
     placeholderData: keepPreviousData,
   });
 
-// Studio data changes rarely and every edit invalidates it, so keep it fresh for a while:
-// navigating between catalog, profile and booking does not refetch it each time.
 const CATALOG_STALE = 5 * 60_000;
 
 export const useBusiness = (idOrSlug: string | undefined) =>
@@ -119,7 +116,6 @@ export const useLoyaltyProgram = (businessId: string | undefined) =>
     enabled: !!businessId,
   });
 
-// ── Mutations ─────────────────────────────────────────────────────────
 export function useBusinessMutations(businessId?: string) {
   const qc = useQueryClient();
   const invalidate = (...keys: readonly unknown[][]) => Promise.all(keys.map((queryKey) => qc.invalidateQueries({ queryKey })));
@@ -163,10 +159,7 @@ export function useBusinessMutations(businessId?: string) {
       onSuccess: () => invalidate(["services"]),
     }),
     createSpecialist: useMutation({
-      // temporaryPassword is set only when a new account was created for this email (shown once).
       mutationFn: (body: { email: string; fullName?: string; branchId: string; position: string; serviceIds: string[]; role: "SPECIALIST" | "MANAGER" }) =>
-        // Creating a login + profile takes several round trips; a client timeout here would lose
-        // the one-time password even though the server finished, so allow much longer.
         http.post<{ specialist: Specialist; temporaryPassword: string | null }>(`/businesses/${businessId}/specialists`, body, undefined, { timeout: 120_000 }),
       onSuccess: () => invalidate(["specialists"]),
     }),

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// Client-side validation for UX only — the backend re-validates everything.
 export const phoneRegex = /^\+?[0-9\s()-]{10,20}$/;
 
 export const bookingDetailsSchema = z.object({

@@ -7,18 +7,11 @@ export interface BarDatum {
 
 interface BarChartProps {
   data: BarDatum[];
-  /** Formats values for axis, tooltip and table. */
   format: (value: number) => string;
-  /** Accessible name of the chart (the card title names the single series). */
   label: string;
   ticks?: number;
 }
 
-/**
- * Single-series vertical bar chart (CSS, no chart lib).
- * Single series → no legend; brand green; 4px rounded tops on the baseline;
- * recessive grid; per-bar hover tooltip; visually hidden table for screen readers.
- */
 export function BarChart({ data, format, label, ticks = 4 }: BarChartProps) {
   const max = Math.max(...data.map((d) => d.value));
   const step = Math.ceil(max / ticks / 1000) * 1000 || 1;
@@ -71,7 +64,6 @@ export function BarChart({ data, format, label, ticks = 4 }: BarChartProps) {
   );
 }
 
-/** Ranked horizontal bars with direct value labels (top-N lists). */
 export function RankedBars({ data, format }: { data: BarDatum[]; format: (value: number) => string }) {
   const max = Math.max(...data.map((d) => d.value));
   return (

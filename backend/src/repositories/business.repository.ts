@@ -26,7 +26,6 @@ const listSelect = {
     where: { status: "ACTIVE" },
     select: { id: true, name: true, address: true, city: true, latitude: true, longitude: true, timezone: true },
   },
-  // Cheapest active service — shown on catalog cards ("от 2 500 сом") and used to query availability.
   services: {
     where: { isActive: true },
     orderBy: { price: "asc" },
@@ -62,7 +61,6 @@ export const businessRepository = {
     return { items, total };
   },
 
-  /** Lookup by UUID or slug. */
   findByIdOrSlug: (idOrSlug: string, db: Db = prisma) =>
     db.business.findFirst({
       where: isUuid(idOrSlug) ? { id: idOrSlug } : { slug: idOrSlug },
@@ -78,7 +76,6 @@ export const businessRepository = {
   namesByIds: (ids: string[], db: Db = prisma) =>
     ids.length ? db.business.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, slug: true } }) : Promise.resolve([]),
 
-  /** Customers of a business aggregated from appointments (staff "Clients" page). */
   async clients(businessId: string, q: string | undefined, opts: { skip: number; take: number }, db: Db = prisma) {
     const where: Prisma.UserWhereInput = {
       appointments: { some: { businessId } },
@@ -125,13 +122,11 @@ export const businessRepository = {
       update: {},
     }),
 
-  /** Owners and managers (notification recipients). */
   managers: (businessId: string, db: Db = prisma) =>
     db.businessMembership.findMany({ where: { businessId, role: { in: ["OWNER", "MANAGER"] } }, select: { userId: true } }),
 
   listCategories: (db: Db = prisma) => db.businessCategory.findMany({ orderBy: { name: "asc" } }),
 
-  /** Distinct cities that have at least one active branch of an active studio. */
   listCities: (db: Db = prisma) =>
     db.branch.findMany({
       where: { status: "ACTIVE", business: { status: "ACTIVE" } },
@@ -142,7 +137,6 @@ export const businessRepository = {
 
   findCategoryById: (id: string, db: Db = prisma) => db.businessCategory.findUnique({ where: { id } }),
 
-  /** Recalculate cached rating after a review is created. */
   async refreshRating(businessId: string, db: Db = prisma) {
     const agg = await db.review.aggregate({ where: { businessId }, _avg: { rating: true }, _count: true });
     return db.business.update({

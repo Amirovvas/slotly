@@ -1,6 +1,5 @@
 @use "abstracts" as *;
 
-// Figma: 728 × 52, radius 10, segments 254 / 210 / 130, button 110 × 40
 .bar {
   display: flex;
   align-items: center;
@@ -44,8 +43,6 @@
   flex: 0 0 170px;
 }
 
-// Native controls dressed as plain text so the bar keeps its look; the browser
-// still provides the dropdown and the calendar (and their keyboard support).
 .select,
 .dateInput {
   flex: 1;
@@ -64,7 +61,6 @@
   text-overflow: ellipsis;
 }
 
-// Empty date: muted like a placeholder.
 .empty {
   color: $color-text-muted;
 }
@@ -117,8 +113,6 @@
   display: none;
 }
 
-// Narrower than desktop: nothing is hidden — the bar wraps onto rows instead.
-// Tablet: [query] / [city | date | Найти]. Phone: [query] / [city | date] / [Найти].
 @include media-down("lg") {
   .bar {
     flex-wrap: wrap;
@@ -160,8 +154,6 @@
   }
 }
 
-// Compact (sticky header on tablet/phone): one row, query + icon button only.
-// The full bar with city and date is on the home page and at the top of the catalog.
 @include media-down("lg") {
   .compact {
     flex-wrap: nowrap;

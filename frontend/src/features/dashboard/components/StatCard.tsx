@@ -5,11 +5,9 @@ interface StatCardProps {
   label: string;
   value: string;
   hint?: string;
-  /** Kept for API compatibility; the summary strip is text-only on purpose. */
   icon?: IconName;
 }
 
-/** One figure inside a summary strip. */
 export function StatCard({ label, value, hint }: StatCardProps) {
   return (
     <div className={styles.item}>
@@ -20,7 +18,6 @@ export function StatCard({ label, value, hint }: StatCardProps) {
   );
 }
 
-/** A single bordered strip of key figures — not a grid of identical tiles. */
 export function StatGrid({ children }: { children: React.ReactNode }) {
   return <dl className={styles.strip}>{children}</dl>;
 }

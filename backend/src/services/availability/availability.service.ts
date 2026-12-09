@@ -23,10 +23,7 @@ export interface SpecialistSlots {
 
 type BusyBySpecialist = (BusyInterval & { specialistId: string })[];
 
-/** Validated context: branch, business rules, service and eligible specialists. */
 async function loadBookingContext(query: Omit<AvailabilityQuery, "date">, db: Db = prisma) {
-  // One parallel round trip: branch (+ business), service, and the branch specialists for
-  // that service. All checks run right after, so nothing unvalidated is used.
   const [branchWithBusiness, service, specialists] = await Promise.all([
     branchRepository.findByIdWithBusiness(query.branchId, db),
     serviceRepository.findById(query.serviceId, db),
@@ -52,15 +49,9 @@ export interface DaySchedule {
   perSpecialist: Map<string, { hours: WeeklyHours | null; exceptions: ExceptionInput[] }>;
 }
 
-/**
- * Loads data in stages and runs the pure engine. Stages are separate so that
- * booking can read slow-changing data (context, schedule) BEFORE taking the
- * specialist lock and only re-read busy intervals inside the transaction.
- */
 export const availabilityService = {
   loadContext: loadBookingContext,
 
-  /** Working hours + exceptions for a local day (3 queries total, independent of team size). */
   async loadSchedule(ctx: BookingContext, date: string, db: Db = prisma): Promise<DaySchedule> {
     const ids = ctx.specialists.map((s) => s.id);
     const weekday = isoWeekday(date);
@@ -73,7 +64,6 @@ export const availabilityService = {
     const perSpecialist = new Map<string, { hours: WeeklyHours | null; exceptions: ExceptionInput[] }>(
       ids.map((id) => {
         const own = specialistHours.filter((h) => h.specialistId === id);
-        // No personal hours at all → follow branch hours (null); otherwise a missing day = day off.
         const day: WeeklyHours | null = own.length ? (own.find((h) => h.dayOfWeek === weekday) ?? { isWorking: false, startMinute: 0, endMinute: 0 }) : null;
         const ex = exceptions
           .filter((e) => e.specialistId === id || e.specialistId === null)
@@ -84,7 +74,6 @@ export const availabilityService = {
     return { date, branchDay, perSpecialist };
   },
 
-  /** Active appointments + unexpired holds of the day (must be read under the specialist lock when booking). */
   async loadBusy(ctx: BookingContext, date: string, opts: { excludeAppointmentId?: string; holdOwnerId?: string; now: Date; db?: Db }): Promise<BusyBySpecialist> {
     const db = opts.db ?? prisma;
     const ids = ctx.specialists.map((s) => s.id);
@@ -97,7 +86,6 @@ export const availabilityService = {
     return [...busy, ...holds];
   },
 
-  /** Pure combination step. */
   compute(ctx: BookingContext, schedule: DaySchedule, busy: BusyBySpecialist, now: Date): SpecialistSlots[] {
     return ctx.specialists.map((s) => {
       const own = schedule.perSpecialist.get(s.id)!;
@@ -119,7 +107,6 @@ export const availabilityService = {
     });
   },
 
-  /** Slots per eligible specialist for a branch-local day (public GET /availability). */
   async forDay(query: AvailabilityQuery, opts: { now?: Date } = {}) {
     const now = opts.now ?? new Date();
     const ctx = await this.loadContext(query);

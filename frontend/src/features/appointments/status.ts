@@ -9,5 +9,4 @@ export const appointmentStatusMeta: Record<AppointmentStatus, { label: string; t
   NO_SHOW: { label: "Неявка", tone: "danger" },
 };
 
-/** Upcoming = still active (the backend only allows changes to these). */
 export const isActiveStatus = (status: AppointmentStatus) => status === "PENDING" || status === "CONFIRMED";

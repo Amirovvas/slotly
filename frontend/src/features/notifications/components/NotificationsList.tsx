@@ -16,7 +16,6 @@ const iconByType: Record<string, IconName> = {
   NEW_REVIEW: "message",
 };
 
-/** In-app notifications of the current user (GET /notifications). */
 export function NotificationsList() {
   const query = useNotifications();
   const { markRead, markAllRead } = useNotificationMutations();

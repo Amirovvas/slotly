@@ -5,19 +5,12 @@ import { notificationService } from "../services/notification.service.js";
 import { waitlistService } from "../services/waitlist.service.js";
 import { addMinutes, minuteToHhmm, utcToZoned } from "../utils/time.js";
 
-/**
- * In-process background jobs (server only, never in tests).
- * Designed to be idempotent so they can later move to a queue (e.g. pg-boss)
- * or run on several instances: reminders are marked with reminder_sent_at.
- */
-
 const REMINDER_LEAD_HOURS = 24;
 
 export async function sendReminders(now = new Date()) {
   const due = await appointmentRepository.dueForReminder(now, addMinutes(now, REMINDER_LEAD_HOURS * 60));
   for (const a of due) {
     await prisma.$transaction(async (tx) => {
-      // Conditional update → only one instance sends a given reminder.
       const { count } = await appointmentRepository.markReminderSent(a.id, now, tx);
       if (count === 0) return;
       const local = utcToZoned(a.startAt, a.branch.timezone);
@@ -47,7 +40,7 @@ export function startScheduler() {
   const timers = jobs.map((job) => {
     let running = false;
     const tick = async () => {
-      if (running) return; // no overlapping runs of the same job
+      if (running) return;
       running = true;
       try {
         const processed = await job.run();

@@ -13,7 +13,6 @@ import type {
   WaitlistEntry,
 } from "@/types/api-models";
 
-// ── Profile ───────────────────────────────────────────────────────────
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
@@ -22,7 +21,6 @@ export function useUpdateProfile() {
   });
 }
 
-// ── Favorites ─────────────────────────────────────────────────────────
 export const useFavorites = (enabled = true) =>
   useQuery({ queryKey: qk.favorites, queryFn: () => http.get<Favorite[]>("/favorites"), enabled });
 
@@ -35,7 +33,6 @@ export function useToggleFavorite() {
   });
 }
 
-// ── Notifications ─────────────────────────────────────────────────────
 export const useNotifications = (params: { unreadOnly?: boolean; page?: number } = {}, enabled = true) =>
   useQuery({
     queryKey: qk.notifications(params),
@@ -53,7 +50,6 @@ export function useNotificationMutations() {
   };
 }
 
-// ── Reviews ───────────────────────────────────────────────────────────
 export function useReviewMutations() {
   const qc = useQueryClient();
   return {
@@ -68,7 +64,6 @@ export function useReviewMutations() {
   };
 }
 
-// ── Waitlist ──────────────────────────────────────────────────────────
 export const useWaitlist = (businessId?: string, enabled = true) =>
   useQuery({ queryKey: qk.waitlist(businessId), queryFn: () => http.get<WaitlistEntry[]>("/waitlist", { businessId }), enabled });
 
@@ -86,7 +81,6 @@ export function useWaitlistMutations() {
   };
 }
 
-// ── Loyalty ───────────────────────────────────────────────────────────
 export const useLoyaltyBalances = () => useQuery({ queryKey: qk.loyalty, queryFn: () => http.get<LoyaltyBalance[]>("/loyalty") });
 
 export const useLoyaltyTransactions = (params: { businessId?: string; page?: number } = {}) =>

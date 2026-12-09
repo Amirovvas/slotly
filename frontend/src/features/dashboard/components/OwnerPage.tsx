@@ -6,7 +6,6 @@ import { useManagedBusiness } from "@/features/auth/hooks";
 import { useBusiness } from "@/features/businesses/api";
 import type { BusinessDetail } from "@/types/api-models";
 
-/** Resolves the managed business for owner pages and renders children with it. */
 export function WithBusiness({ children }: { children: (business: BusinessDetail) => ReactNode }) {
   const { businessId } = useManagedBusiness();
   const business = useBusiness(businessId);

@@ -24,7 +24,6 @@ interface Props {
   saved: boolean;
 }
 
-/** Weekly working hours form (PUT replaces the whole week). Mount with `key` to reset from server data. */
 export function WeeklyHoursEditor({ initial, onSave, saving, error, saved }: Props) {
   const [rows, setRows] = useState(() => toRows(initial));
   const update = (day: number, patch: Partial<Row>) => setRows((list) => list.map((r) => (r.dayOfWeek === day ? { ...r, ...patch } : r)));

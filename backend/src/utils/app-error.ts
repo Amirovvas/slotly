@@ -3,7 +3,6 @@ export interface ErrorDetail {
   message: string;
 }
 
-// Expected (operational) errors. Anything else is treated as a 500.
 export class AppError extends Error {
   constructor(
     public readonly statusCode: number,

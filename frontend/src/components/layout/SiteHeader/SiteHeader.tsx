@@ -7,7 +7,6 @@ import { MobileMenu } from "./MobileMenu";
 import styles from "./SiteHeader.module.scss";
 
 interface SiteHeaderProps {
-  /** "marketplace" = search bar + auth buttons (Figma 01/02), "app" = signed-in customer nav (Figma 03) */
   variant?: "marketplace" | "app";
 }
 
@@ -69,7 +68,6 @@ export function SiteHeader({ variant = "marketplace" }: SiteHeaderProps) {
           </>
         )}
 
-        {/* usePathname() is request data on dynamic routes → keep it inside Suspense. */}
         <Suspense fallback={null}>
           <MobileMenu links={variant === "marketplace" ? marketplaceMenu : appMenu} />
         </Suspense>

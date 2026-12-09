@@ -1,5 +1,3 @@
-// Icons that are not in the Figma file, drawn in the same style as the
-// Figma set: 20×20 grid, stroke 1.7, round caps & joins, currentColor.
 const s = 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 const p = (d: string) => `<path d="${d}" ${s}/>`;
 

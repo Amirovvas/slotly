@@ -6,13 +6,11 @@ import styles from "./Rating.module.scss";
 interface RatingProps {
   value: number;
   count?: number;
-  /** "short" = 4,9  (248 отзывов) · "verified" = 4,9 · 248 проверенных отзывов */
   format?: "short" | "verified";
   className?: string;
 }
 
 export function Rating({ value, count, format = "short", className }: RatingProps) {
-  // "0,0 (0 отзывов)" reads like a bad score; a studio without reviews is simply new.
   if (count === 0) {
     return (
       <span className={clsx(styles.rating, styles.none, className)}>

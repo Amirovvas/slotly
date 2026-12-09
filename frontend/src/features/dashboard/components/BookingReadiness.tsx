@@ -5,10 +5,6 @@ import { useBranchHours, useServices, useSpecialists } from "@/features/business
 import type { BusinessDetail } from "@/types/api-models";
 import styles from "./BookingReadiness.module.scss";
 
-/**
- * Tells the owner, in plain steps, why clients cannot book yet. Renders nothing once
- * the studio is bookable. Display only — the server still computes availability.
- */
 export function BookingReadiness({ business }: { business: BusinessDetail }) {
   const branch = business.branches[0];
   const services = useServices(business.id);

@@ -18,7 +18,6 @@ const appointmentParam = idParam("appointmentId");
 const id = (req: Parameters<RequestHandler>[0]) => appointmentParam.parse(req.params).appointmentId as string;
 
 export const bookingController = {
-  /** GET /availability — server-computed slots (the frontend never computes availability). */
   availability: (async (req, res) => {
     const query = availabilityQuery.parse(req.query);
     const result = await availabilityService.forDay(query);

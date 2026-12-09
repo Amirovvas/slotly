@@ -17,7 +17,6 @@ const PAGE_SIZE = 10;
 
 type Sort = NonNullable<BusinessesParams["sort"]>;
 
-/** Figma "02 · Service directory": filters (260) + results (1052). URL is the source of truth for q/category. */
 export function DirectoryView() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -26,7 +25,6 @@ export function DirectoryView() {
   const q = searchParams.get("q") ?? undefined;
   const category = searchParams.get("category") ?? undefined;
   const city = searchParams.get("city") ?? undefined;
-  // YYYY-MM-DD from the search bar; cards show free time for this day (default: tomorrow).
   const dateParam = searchParams.get("date");
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : undefined;
   const page = Number(searchParams.get("page") ?? 1) || 1;
@@ -48,7 +46,6 @@ export function DirectoryView() {
     router.push(`${pathname}?${next}`);
   };
 
-  // Price and rating filters refine the current page client-side (API filters by q/category).
   const items = useMemo(
     () =>
       (list.data?.items ?? [])
@@ -67,7 +64,6 @@ export function DirectoryView() {
 
   return (
     <div className={styles.page}>
-      {/* Tablet/phone: the sticky header only has a compact search, so the full bar (city, date) lives here. */}
       <SearchBar
         key={searchParams.toString()}
         className={styles.mobileSearch}

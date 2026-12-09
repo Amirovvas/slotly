@@ -6,7 +6,6 @@ const rateLimitResponse = {
   errors: [],
 };
 
-// Global limiter for the whole API.
 export const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
@@ -15,7 +14,6 @@ export const apiRateLimiter = rateLimit({
   message: rateLimitResponse,
 });
 
-// Stricter limiter for sensitive endpoints (booking creation, payments, etc.).
 export const strictRateLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 20,

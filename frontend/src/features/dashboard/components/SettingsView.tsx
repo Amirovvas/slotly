@@ -8,7 +8,6 @@ import type { BusinessDetail } from "@/types/api-models";
 import dash from "@/app/dashboard.module.scss";
 import local from "@/app/owner/settings/page.module.scss";
 
-/** Business profile, booking rules and loyalty program. Mount with key={business.id}. */
 export function SettingsView({ business }: { business: BusinessDetail }) {
   const categories = useCategories();
   const loyalty = useLoyaltyProgram(business.id);

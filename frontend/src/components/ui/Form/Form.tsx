@@ -8,7 +8,6 @@ interface FieldProps {
   htmlFor?: string;
   hint?: string;
   error?: string;
-  /** Right-aligned element in the label row (e.g. "Забыли пароль?") */
   aside?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -74,7 +73,6 @@ export function Select({ invalid, className, children, ...props }: ComponentProp
 
 type CheckboxProps = Omit<ComponentProps<"input">, "type"> & { label: ReactNode; count?: number };
 
-/** Figma checkbox: 18px, brand-green when checked, optional right-aligned count. */
 export function Checkbox({ label, count, className, ...props }: CheckboxProps) {
   return (
     <label className={clsx(styles.checkbox, className)}>

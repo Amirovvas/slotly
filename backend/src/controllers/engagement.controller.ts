@@ -16,7 +16,6 @@ import {
 const param = (name: string, req: Parameters<RequestHandler>[0]) => idParam(name).parse(req.params)[name] as string;
 
 export const engagementController = {
-  // Reviews
   createReview: (async (req, res) => {
     sendSuccess(res, await reviewService.create(currentUser(req), createReviewBody.parse(req.body)), "Review published", 201);
   }) satisfies RequestHandler,
@@ -26,7 +25,6 @@ export const engagementController = {
     sendSuccess(res, await reviewService.reply(currentUser(req), param("reviewId", req), reply), "Reply saved");
   }) satisfies RequestHandler,
 
-  // Waitlist
   joinWaitlist: (async (req, res) => {
     sendSuccess(res, await waitlistService.join(currentUser(req), joinWaitlistBody.parse(req.body)), "Added to waitlist", 201);
   }) satisfies RequestHandler,
@@ -45,7 +43,6 @@ export const engagementController = {
     sendSuccess(res, await waitlistService.accept(currentUser(req), param("waitlistId", req)), "Appointment booked", 201);
   }) satisfies RequestHandler,
 
-  // Loyalty
   loyaltyBalances: (async (req, res) => {
     sendSuccess(res, await loyaltyService.balances(currentUser(req)));
   }) satisfies RequestHandler,

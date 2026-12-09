@@ -2,8 +2,6 @@ import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import type { Db } from "../types/db.js";
 
-/** Branches, services, specialists (employees) and their assignments. */
-
 const specialistInclude = {
   user: { select: { id: true, fullName: true, avatarUrl: true } },
   branch: { select: { id: true, name: true, timezone: true } },
@@ -17,7 +15,6 @@ export const branchRepository = {
       orderBy: { createdAt: "asc" },
     }),
   findById: (id: string, db: Db = prisma) => db.branch.findUnique({ where: { id } }),
-  /** Branch + its business in one query (relationJoins). */
   findByIdWithBusiness: (id: string, db: Db = prisma) => db.branch.findUnique({ where: { id }, include: { business: true } }),
   create: (data: Prisma.BranchUncheckedCreateInput, db: Db = prisma) => db.branch.create({ data }),
   update: (id: string, data: Prisma.BranchUncheckedUpdateInput, db: Db = prisma) => db.branch.update({ where: { id }, data }),
@@ -49,7 +46,6 @@ export const employeeRepository = {
       orderBy: { createdAt: "asc" },
     }),
 
-  /** Active specialists of a branch who provide a service (an employee belongs to exactly one branch). */
   listForBranchService: (branchId: string, serviceId: string, db: Db = prisma) =>
     db.employee.findMany({
       where: { branchId, employmentStatus: "ACTIVE", services: { some: { serviceId } } },
@@ -71,7 +67,6 @@ export const employeeRepository = {
   update: (id: string, data: Prisma.EmployeeUncheckedUpdateInput, db: Db = prisma) =>
     db.employee.update({ where: { id }, data, include: specialistInclude }),
 
-  /** Replace the specialist's service assignments. */
   async setServices(specialistId: string, serviceIds: string[], db: Db = prisma) {
     await db.specialistService.deleteMany({ where: { specialistId, serviceId: { notIn: serviceIds } } });
     if (serviceIds.length) {

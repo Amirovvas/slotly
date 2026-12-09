@@ -15,7 +15,6 @@ export interface CalendarColumn {
 export interface CalendarEvent {
   id: string;
   columnId: string;
-  /** Minutes since local midnight (branch timezone). */
   startMinute: number;
   durationMinutes: number;
   title: string;
@@ -29,7 +28,6 @@ const PX_PER_MIN = 1.2;
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-/** Resource-style grid: one column per specialist (or per day). */
 export function DayCalendar({ columns, events }: { columns: CalendarColumn[]; events: CalendarEvent[] }) {
   const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
   const height = (END_HOUR - START_HOUR) * 60 * PX_PER_MIN;

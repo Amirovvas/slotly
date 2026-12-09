@@ -1,7 +1,5 @@
 import { ApiError } from "./client";
 
-// The API returns English messages; the UI is Russian. Known business errors
-// are translated; everything else falls back to a status-based message.
 const known: [RegExp, string][] = [
   [/no longer available/i, "Это время уже заняли. Выберите другой слот."],
   [/Free cancellation is available up to (\d+)/i, "Бесплатная отмена доступна не позднее чем за $1 ч до визита."],

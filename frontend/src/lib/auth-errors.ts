@@ -1,6 +1,5 @@
 import type { AuthError } from "@supabase/supabase-js";
 
-// Supabase Auth error codes → Russian text. Unknown codes fall back to the generic message.
 const messages: Record<string, string> = {
   user_already_exists: "Пользователь с таким email уже существует.",
   email_exists: "Пользователь с таким email уже существует.",

@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// Only NEXT_PUBLIC_* variables are available in the browser.
-// Never put secrets (service role key, DB password) here.
-// Each variable is referenced explicitly so Next.js can inline it at build time.
 const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),

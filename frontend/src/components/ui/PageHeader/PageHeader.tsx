@@ -5,14 +5,12 @@ import styles from "./PageHeader.module.scss";
 interface PageHeaderProps {
   title: ReactNode;
   description?: ReactNode;
-  /** Small line above the title (breadcrumb / back link). */
   eyebrow?: ReactNode;
   actions?: ReactNode;
   size?: "md" | "lg";
   className?: string;
 }
 
-/** Page title block: Figma dashboard (30px) and directory (36px) headings. */
 export function PageHeader({ title, description, eyebrow, actions, size = "md", className }: PageHeaderProps) {
   return (
     <header className={clsx(styles.header, className)}>
@@ -26,7 +24,6 @@ export function PageHeader({ title, description, eyebrow, actions, size = "md", 
   );
 }
 
-/** Section heading with optional green link on the right ("Все категории"). */
 export function SectionHeader({
   title,
   description,

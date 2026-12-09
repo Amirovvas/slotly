@@ -6,7 +6,6 @@ type Params = Record<string, string | number | boolean | undefined | null>;
 const clean = (params?: Params) =>
   params ? Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")) : undefined;
 
-/** Thin typed wrappers that unwrap the `{ success, data }` envelope. */
 export const http = {
   get: async <T>(url: string, params?: Params) => (await api.get<ApiSuccessResponse<T>>(url, { params: clean(params) })).data.data,
   post: async <T>(url: string, body?: unknown, headers?: Record<string, string>, opts?: { timeout?: number }) =>

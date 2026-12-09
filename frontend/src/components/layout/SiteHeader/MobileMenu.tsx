@@ -8,7 +8,6 @@ import styles from "./SiteHeader.module.scss";
 
 export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
   const pathname = usePathname();
-  // Menu is "open for a given path" → navigating elsewhere closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
 

@@ -29,7 +29,6 @@
   min-width: 108px;
 }
 
-// Figma: filters 260 + 32 gap + results 1052
 .layout {
   display: grid;
   gap: $space-8;
@@ -54,7 +53,6 @@
   }
 }
 
-// Mobile: full-screen sheet
 .filtersOpen {
   @include media-down("lg") {
     display: block;
@@ -115,7 +113,7 @@
 }
 
 .groupTitle {
-  float: left; // makes <legend> participate in flex gap
+  float: left;
   width: 100%;
   margin-bottom: 6px;
   padding: 0;
@@ -132,7 +130,6 @@
   font-weight: $fw-medium;
 }
 
-// Range slider styled like the Figma track (4px, brand fill, 18px white handle)
 .range {
   --fill: 50%;
   appearance: none;
@@ -302,7 +299,6 @@
   background: $color-primary-soft;
 }
 
-// Full search bar for tablet/phone (desktop uses the one in the header).
 .mobileSearch {
   max-width: none;
 

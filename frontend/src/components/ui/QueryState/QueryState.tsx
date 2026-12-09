@@ -7,7 +7,6 @@ import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import styles from "./QueryState.module.scss";
 
-/** Shimmer placeholder blocks while data loads. */
 export function Skeleton({ height = 16, width = "100%", radius = 8, className }: { height?: number; width?: number | string; radius?: number; className?: string }) {
   return <span className={clsx(styles.skeleton, className)} style={{ height, width, borderRadius: radius }} aria-hidden="true" />;
 }
@@ -36,7 +35,6 @@ export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetr
   );
 }
 
-/** Inline banner for mutation errors inside forms/modals. */
 export function InlineError({ error }: { error: unknown }) {
   if (!error) return null;
   return (

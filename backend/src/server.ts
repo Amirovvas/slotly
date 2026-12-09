@@ -23,7 +23,6 @@ async function shutdown(signal: string) {
     await prisma.$disconnect();
     process.exit(0);
   });
-  // Force exit if connections don't close in time.
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 

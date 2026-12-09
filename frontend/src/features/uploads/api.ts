@@ -15,7 +15,6 @@ export const UPLOAD_LIMITS: Record<UploadKind, number> = {
 };
 export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/** Sends the file as the raw body to POST /uploads; the server re-validates type/size and permissions. */
 export function useUpload(kind: UploadKind, targetId?: string) {
   const qc = useQueryClient();
   return useMutation({

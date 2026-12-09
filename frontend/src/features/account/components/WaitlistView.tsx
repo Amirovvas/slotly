@@ -15,7 +15,6 @@ const statusMeta: Record<WaitlistEntry["status"], { label: string; tone: BadgeTo
 
 const dayFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" });
 
-/** Customer (no businessId) or staff (with businessId) waitlist. */
 export function WaitlistView({ businessId }: { businessId?: string }) {
   const staff = !!businessId;
   const query = useWaitlist(businessId);

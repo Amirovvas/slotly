@@ -1,11 +1,3 @@
-// Demo studios for the catalog (idempotent: an existing slug is skipped).
-// Run: npm run db:seed:demo
-//
-// Goes through the real services, so every studio gets what the website would create:
-// default branch hours (Mon–Sat 09:00–20:00), OWNER membership, specialist accounts
-// with roles, and service assignments. Owner: the test owner account.
-// Specialists get Supabase accounts with random passwords that are NOT printed — they are
-// demo staff, nobody signs in as them.
 import { prisma } from "../src/config/prisma.js";
 import { businessRepository } from "../src/repositories/business.repository.js";
 import { userRepository } from "../src/repositories/user.repository.js";
@@ -103,7 +95,6 @@ const studios: DemoStudio[] = [
   },
 ];
 
-/** The owner's roles/memberships change after each studio — reload before the next service call. */
 async function loadOwner() {
   const owner = await userRepository.findByEmail(OWNER_EMAIL);
   if (!owner) throw new Error(`Owner account ${OWNER_EMAIL} not found — sign in with it once first.`);

@@ -17,7 +17,6 @@ export const trimmed = (min = 1, max = 200) => z.string().trim().min(min).max(ma
 export const optionalText = (max = 2000) => z.string().trim().max(max).optional().nullable();
 export const url = z.url().max(2048);
 
-/** IANA timezone validated by Intl. */
 export const timezone = z.string().refine((tz) => {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: tz });

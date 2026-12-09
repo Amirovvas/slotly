@@ -12,7 +12,6 @@ import styles from "@/app/dashboard.module.scss";
 
 const weekdayShort = new Intl.DateTimeFormat("ru-RU", { weekday: "short", day: "numeric" });
 
-/** Analytics computed from the appointments API (dedicated aggregate endpoints can replace this later). */
 export function ReportsView({ business }: { business: BusinessDetail }) {
   const tz = business.branches[0]?.timezone ?? DEFAULT_TIMEZONE;
   const [days, setDays] = useState(7);

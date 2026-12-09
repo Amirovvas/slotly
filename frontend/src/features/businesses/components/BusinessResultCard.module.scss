@@ -54,7 +54,6 @@
 }
 
 .name {
-  // Long studio names wrap to two lines instead of being cut to "Кабинет косметолога на…".
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -118,7 +117,6 @@
   font-weight: $fw-semibold;
 }
 
-// Right column, separated by a 160px divider (Figma x = 643)
 .availability {
   position: relative;
   display: flex;

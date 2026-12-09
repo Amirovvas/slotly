@@ -15,7 +15,6 @@ export function TeamManager({ business }: { business: BusinessDetail }) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const emptyForm = { email: "", fullName: "", branchId: business.branches[0]?.id ?? "", position: "", role: "SPECIALIST" as "SPECIALIST" | "MANAGER", serviceIds: [] as string[] };
   const [form, setForm] = useState(emptyForm);
-  // Shown once after a new account was created for the specialist.
   const [credentials, setCredentials] = useState<{ name: string; email: string; password: string } | null>(null);
 
   const closeInvite = () => {
@@ -185,8 +184,6 @@ function SpecialistServicesModal({ specialist, businessId, onClose }: { speciali
   );
 }
 
-
-/** One-time view of the login created for a new specialist. The password is not stored or shown again. */
 function CredentialsModal({ name, email, password, onClose }: { name: string; email: string; password: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const text = `Вход в Slotly: ${location.origin}/login\nEmail: ${email}\nВременный пароль: ${password}`;

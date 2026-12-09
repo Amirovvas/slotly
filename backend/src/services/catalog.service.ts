@@ -38,7 +38,6 @@ export function serializeSpecialist(s: SpecialistWithRelations) {
   };
 }
 
-// ── Branches ──────────────────────────────────────────────────────────
 export const branchService = {
   async list(businessId: string, user?: CurrentUser) {
     await businessService.requireExisting(businessId);
@@ -61,7 +60,6 @@ export const branchService = {
     return branchRepository.update(branchId, input);
   },
 
-  /** Soft delete (INACTIVE) — branches are referenced by appointments. */
   async deactivate(user: CurrentUser, branchId: string) {
     const branch = await this.requireExisting(branchId);
     accessService.assertBusinessRole(user, branch.businessId);
@@ -75,7 +73,6 @@ export const branchService = {
   },
 };
 
-// ── Services ──────────────────────────────────────────────────────────
 export const catalogService = {
   async list(businessId: string, user?: CurrentUser) {
     await businessService.requireExisting(businessId);
@@ -94,7 +91,6 @@ export const catalogService = {
     return serviceRepository.update(serviceId, input);
   },
 
-  /** Soft delete — keeps price history for existing appointments. */
   async deactivate(user: CurrentUser, serviceId: string) {
     const service = await this.requireExisting(serviceId);
     accessService.assertBusinessRole(user, service.businessId);
@@ -108,7 +104,6 @@ export const catalogService = {
   },
 };
 
-// ── Specialists ───────────────────────────────────────────────────────
 async function assertServicesBelong(serviceIds: string[], businessId: string) {
   if (serviceIds.length === 0) return;
   const unique = [...new Set(serviceIds)];
@@ -133,11 +128,6 @@ export const specialistService = {
     return serializeSpecialist(await this.requireExisting(specialistId));
   },
 
-  /**
-   * Owner/manager adds a specialist by email (grants SPECIALIST role + membership).
-   * Existing Slotly user → linked. No account yet → we create one (Supabase Auth +
-   * profile) with a temporary password that is returned ONCE for the owner to hand over.
-   */
   async create(user: CurrentUser, businessId: string, input: z.infer<typeof createSpecialistBody>) {
     await businessService.requireExisting(businessId);
     accessService.assertBusinessRole(user, businessId);
@@ -168,14 +158,12 @@ export const specialistService = {
       invalidateCurrentUser(created.userId);
       return { specialist: await this.get(created.employeeId), temporaryPassword: newAccount?.temporaryPassword ?? null };
     } catch (err) {
-      // Don't leave an orphaned login behind if the profile/employment could not be saved.
       if (newAccount) await staffAccountService.remove(newAccount.supabaseUserId);
       if (isUniqueViolation(err)) throw AppError.conflict("This user already works at this branch");
       throw err;
     }
   },
 
-  /** Managers may change everything; the specialist may edit only their own bio/photo. */
   async update(user: CurrentUser, specialistId: string, input: z.infer<typeof updateSpecialistBody>) {
     const specialist = await this.requireExisting(specialistId);
     const isManager = accessService.hasBusinessRole(user, specialist.businessId, MANAGE_ROLES);

@@ -9,13 +9,10 @@ interface RequestSchemas {
 
 declare module "express-serve-static-core" {
   interface Request {
-    /** Parsed & validated input. Read from here, never from raw req.body/query. */
     validated: { body?: unknown; query?: unknown; params?: unknown };
   }
 }
 
-// Validates request parts with Zod. ZodError is turned into 400 by the error handler.
-// (Express 5 makes req.query read-only, so parsed values are stored on req.validated.)
 export const validate =
   (schemas: RequestSchemas): RequestHandler =>
   (req, _res, next) => {

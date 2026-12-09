@@ -6,7 +6,6 @@ import { useOwnSpecialist } from "@/features/auth/hooks";
 import { useSpecialist } from "@/features/businesses/api";
 import type { Specialist } from "@/types/api-models";
 
-/** Resolves the current user's specialist record for specialist pages. */
 export function WithSpecialist({ children }: { children: (specialist: Specialist) => ReactNode }) {
   const { specialistId } = useOwnSpecialist();
   const specialist = useSpecialist(specialistId);

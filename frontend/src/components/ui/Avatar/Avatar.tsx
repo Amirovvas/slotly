@@ -6,7 +6,6 @@ interface AvatarProps {
   name: string;
   src?: string | null;
   size?: number;
-  /** "circle" for people, "rounded" for businesses */
   shape?: "circle" | "rounded";
   className?: string;
 }

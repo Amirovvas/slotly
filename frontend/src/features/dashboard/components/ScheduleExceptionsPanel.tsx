@@ -17,7 +17,6 @@ const typeMeta: Record<ScheduleException["type"], { label: string; icon: IconNam
 
 const dayFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 
-/** Breaks or days off of the current specialist (schedule exceptions API). */
 export function ScheduleExceptionsPanel({ kind, specialist }: { kind: "breaks" | "days-off"; specialist: Specialist }) {
   const list = useScheduleExceptions(specialist.id);
   const { addException, deleteException } = useSpecialistMutations(specialist.id);

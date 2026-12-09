@@ -7,7 +7,6 @@ import { ClientsView, useSearchState } from "@/features/dashboard/components/Cli
 import type { Client } from "@/types/api-models";
 import styles from "../../dashboard.module.scss";
 
-// Reads the current time for the "last 6 months" window → browser only.
 export default function SpecialistClientsPage() {
   return (
     <ClientOnly fallback={<LoadingRows rows={3} height={120} />}>
@@ -16,7 +15,6 @@ export default function SpecialistClientsPage() {
   );
 }
 
-/** Specialist's clients are derived from their own appointments. */
 function SpecialistClients() {
   const [since] = useState(() => new Date(Date.now() - 180 * 86_400_000).toISOString());
   const list = useAppointments({ scope: "specialist", from: since, order: "desc", limit: 100 });

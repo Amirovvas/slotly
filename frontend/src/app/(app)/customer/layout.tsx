@@ -12,13 +12,11 @@ const tabs = [
   { href: "/customer/profile", label: "Профиль" },
 ];
 
-// Signed-in area: proxy.ts redirects anonymous visitors to /login.
 export default function CustomerLayout({ children }: LayoutProps<"/customer">) {
   return (
     <div className={styles.area}>
       <CustomerGreeting />
       <LinkTabs items={tabs} />
-      {/* Pages wrap their time-dependent views in <ClientOnly> themselves, so the page segment always renders. */}
       <div className={styles.content}>{children}</div>
     </div>
   );

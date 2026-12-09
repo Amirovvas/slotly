@@ -14,7 +14,6 @@ const toRows = (input: WeekInput) =>
   input.days.map((d) => ({
     dayOfWeek: d.dayOfWeek,
     isWorking: d.isWorking,
-    // Non-working days keep a harmless placeholder range to satisfy the DB check.
     startMinute: d.isWorking ? d.start! : 0,
     endMinute: d.isWorking ? d.end! : 1,
   }));
@@ -38,11 +37,6 @@ const serializeException = (e: { id: string; type: string; date: Date; startMinu
   specialistId: e.specialistId,
 });
 
-/**
- * Weekly hours and exceptions. Branch hours: owner/manager. Specialist hours,
- * breaks and days off: owner/manager or the specialist themself.
- * Note: changing hours never cancels existing appointments — those stay valid.
- */
 export const scheduleService = {
   async getBranchHours(branchId: string) {
     await branchService.requireExisting(branchId);

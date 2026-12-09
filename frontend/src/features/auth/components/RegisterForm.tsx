@@ -32,7 +32,6 @@ export function RegisterForm() {
       email: values.email,
       password: values.password,
       options: {
-        // Profile hints only. The backend assigns roles itself and never trusts metadata.
         data: { full_name: values.fullName, phone: values.phone, requested_account_type: values.accountType },
       },
     });
@@ -41,13 +40,10 @@ export function RegisterForm() {
       setError(authErrorMessage(authError, "Не удалось создать аккаунт. Попробуйте ещё раз."));
       return;
     }
-    // Email confirmation is off, so signUp returns a session: go straight in.
-    // If confirmation is ever switched back on in Supabase, fall back to the "check your email" page.
     if (!data.session) {
       router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
       return;
     }
-    // Owners land on /owner, which shows the "create your studio" onboarding until they have a business.
     router.push(values.accountType === "BUSINESS_OWNER" ? "/owner" : "/account");
     router.refresh();
   };

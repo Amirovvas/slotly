@@ -6,7 +6,6 @@ import { ErrorState, Logo, Skeleton } from "@/components/ui";
 import { homeFor, useMe } from "@/features/auth/hooks";
 import styles from "../not-found.module.scss";
 
-/** Post-login router: sends the user to their area based on roles from the API. */
 export default function AccountRedirectPage() {
   const router = useRouter();
   const me = useMe();

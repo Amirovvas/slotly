@@ -23,7 +23,6 @@ export const notificationRepository = {
     return { items, total, unread };
   },
 
-  /** Scoped by userId → a user can only mark their own notifications. */
   markRead: (id: string, userId: string, db: Db = prisma) =>
     db.notification.updateMany({ where: { id, userId }, data: { isRead: true } }),
 

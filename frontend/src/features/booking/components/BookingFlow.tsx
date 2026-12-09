@@ -81,12 +81,10 @@ export function BookingFlow({ slug }: { slug: string }) {
   const availability = useAvailability({ branchId: branch?.id, serviceId: service?.id, specialistId: specialistId || undefined, date: effectiveDay });
   const slots = useMemo(() => {
     const all = (availability.data?.specialists ?? []).flatMap((s) => s.slots.map((slot) => ({ ...slot, specialistId: s.specialistId })));
-    // "Любой мастер": one button per time, first available specialist.
     return all.sort((a, z) => a.startAt.localeCompare(z.startAt)).filter((s, i, arr) => arr.findIndex((x) => x.startAt === s.startAt) === i);
   }, [availability.data]);
 
   const [picked, setSelected] = useState<SelectedSlot | null | undefined>(undefined);
-  // Until the user picks, preselect the slot passed from the catalog card (derived, no effect).
   const selected = picked === undefined ? (slots.find((s) => s.startAt === initialStart) ?? null) : picked;
 
   const chosenSpecialist = specialists.data?.find((s) => s.id === (selected?.specialistId ?? specialistId));
@@ -152,7 +150,6 @@ export function BookingFlow({ slug }: { slug: string }) {
   if (business.isPending || !b) return <LoadingRows rows={3} height={180} />;
   if (services.isError) return <ErrorState error={services.error} onRetry={() => services.refetch()} />;
   if (services.isPending) return <LoadingRows rows={3} height={180} />;
-  // Nothing to book yet: say so instead of rendering empty pickers.
   if (activeServices.length === 0 && !done) {
     return (
       <EmptyState
@@ -208,10 +205,8 @@ export function BookingFlow({ slug }: { slug: string }) {
           </section>
         ) : (
           <form id="booking-form" className={styles.panel} onSubmit={handleSubmit((values) =>
-            // Errors are shown inline from the mutation state; just keep them from going unhandled.
             onSubmit(values).catch(() => undefined),
           )} noValidate>
-            {/* 01 — date & time */}
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>
                 <span className={styles.sectionNo}>01</span>Выберите дату и время
@@ -354,7 +349,6 @@ export function BookingFlow({ slug }: { slug: string }) {
               )}
             </section>
 
-            {/* 02 — details */}
             {!rescheduleId && (
               <section className={styles.section}>
                 <div className={styles.sectionHead}>
@@ -406,7 +400,6 @@ export function BookingFlow({ slug }: { slug: string }) {
           </form>
         )}
 
-        {/* Summary */}
         <aside className={styles.summary} aria-label="Ваша запись">
           <div className={styles.summaryMedia}>
             <CoverImage src={b.coverUrl} sizes="456px" />

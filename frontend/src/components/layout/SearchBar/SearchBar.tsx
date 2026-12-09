@@ -10,16 +10,12 @@ import styles from "./SearchBar.module.scss";
 
 interface SearchBarProps {
   defaultQuery?: string;
-  /** City name as returned by GET /cities; empty = all cities. */
   defaultCity?: string;
-  /** YYYY-MM-DD; empty = any day (the catalog then shows tomorrow). */
   defaultDate?: string;
   className?: string;
-  /** Sticky-header variant: below desktop only the query field (city/date stay as given). */
   compact?: boolean;
 }
 
-/** Search bar: query · city · date · [Найти] → /search?q=&city=&date= */
 export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "", className, compact = false }: SearchBarProps) {
   const router = useRouter();
   const cities = useCities();
@@ -36,7 +32,6 @@ export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "
     router.push(`/search${params.size ? `?${params}` : ""}`);
   };
 
-  // Keep a city from the URL selectable even before/without the city list.
   const cityOptions = [...new Set([...(cities.data ?? []), ...(city ? [city] : [])])];
 
   return (
@@ -70,7 +65,6 @@ export function SearchBar({ defaultQuery = "", defaultCity = "", defaultDate = "
           type="date"
           className={clsx(styles.dateInput, !date && styles.empty)}
           value={date}
-          // Set on focus, not during render: reading "today" while prerendering is not allowed.
           onFocus={(e) => (e.currentTarget.min = todayInZone(Intl.DateTimeFormat().resolvedOptions().timeZone))}
           onChange={(e) => setDate(e.target.value)}
           aria-label="Дата"

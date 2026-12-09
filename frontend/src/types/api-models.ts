@@ -1,6 +1,3 @@
-// Response models of the Slotly API (backend/src/services/**). Decimal values
-// arrive as strings — convert with Number() before arithmetic/formatting.
-
 export type Role = "CUSTOMER" | "BUSINESS_OWNER" | "SPECIALIST";
 export type MembershipRole = "OWNER" | "MANAGER" | "SPECIALIST";
 export type AppointmentStatus = "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
@@ -135,7 +132,6 @@ export interface Appointment {
   cancellationReason: string | null;
   cancelledAt: string | null;
   business: { id: string; name: string; slug: string; coverUrl: string | null; currency: string; cancellationWindowHours: number };
-  /** Customers may cancel/reschedule themselves until this moment (start − cancellation window). */
   customerChangeDeadline: string;
   branch: { id: string; name: string; address: string; city: string; timezone: string };
   service: { id: string; name: string; durationMinutes: number };

@@ -1,7 +1,6 @@
 @use "sass:map";
 @use "variables" as *;
 
-// Mobile-first media query: @include media-up("md") { ... }
 @mixin media-up($breakpoint) {
   $value: map.get($breakpoints, $breakpoint);
 
@@ -14,7 +13,6 @@
   }
 }
 
-// Desktop-first counterpart: @include media-down("md") { ... } (< 768px)
 @mixin media-down($breakpoint) {
   $value: map.get($breakpoints, $breakpoint);
 
@@ -71,7 +69,6 @@
   border: 0;
 }
 
-// Small context line above content (sentence case, never tracked-out caps).
 @mixin eyebrow {
   font-size: 13px;
   line-height: 19px;

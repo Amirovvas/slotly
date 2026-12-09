@@ -41,7 +41,6 @@ async function uniqueSlug(base: string) {
 export const businessService = {
   listCategories: () => businessRepository.listCategories(),
 
-  /** City names for the search bar (case-insensitive duplicates collapsed). */
   async listCities() {
     const rows = await businessRepository.listCities();
     const seen = new Map<string, string>();
@@ -63,7 +62,6 @@ export const businessService = {
     return paginated(items, total, query);
   },
 
-  /** Public profile; DRAFT/ARCHIVED businesses are visible only to their staff. */
   async get(idOrSlug: string, user?: CurrentUser) {
     const business = await businessRepository.findByIdOrSlug(idOrSlug);
     if (!business) throw AppError.notFound("Business not found");
@@ -73,7 +71,6 @@ export const businessService = {
     return business;
   },
 
-  /** Create business + first branch + OWNER membership + BUSINESS_OWNER role atomically. */
   async create(user: CurrentUser, input: z.infer<typeof createBusinessBody>) {
     if (input.categoryId && !(await businessRepository.findCategoryById(input.categoryId))) {
       throw AppError.badRequest("Unknown category");
@@ -101,7 +98,6 @@ export const businessService = {
         await userRepository.grantRole(user.id, "BUSINESS_OWNER", tx);
         return business;
       });
-      // New role + membership must apply to the very next request.
       invalidateCurrentUser(user.id);
       return business;
     } catch (err) {
@@ -124,14 +120,12 @@ export const businessService = {
     }
   },
 
-  /** Soft delete: appointment history must stay intact. Owner only. */
   async archive(user: CurrentUser, businessId: string) {
     await this.requireExisting(businessId);
     accessService.assertBusinessRole(user, businessId, ["OWNER"]);
     await businessRepository.update(businessId, { status: "ARCHIVED" });
   },
 
-  /** Staff-only customer list with visit statistics. */
   async clients(user: CurrentUser, businessId: string, query: { q?: string; page: number; limit: number }) {
     await this.requireExisting(businessId);
     accessService.assertBusinessRole(user, businessId, ["OWNER", "MANAGER"]);
