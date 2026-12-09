@@ -5,11 +5,11 @@ const MAX_ENTRIES = 5_000;
 
 const entries = new Map<string, { user: CurrentUser; expiresAt: number }>();
 
-export function getCachedCurrentUser(supabaseUserId: string, now = Date.now()): CurrentUser | undefined {
-  const hit = entries.get(supabaseUserId);
+export function getCachedCurrentUser(userId: string, now = Date.now()): CurrentUser | undefined {
+  const hit = entries.get(userId);
   if (!hit) return undefined;
   if (hit.expiresAt <= now) {
-    entries.delete(supabaseUserId);
+    entries.delete(userId);
     return undefined;
   }
   return hit.user;
@@ -17,11 +17,11 @@ export function getCachedCurrentUser(supabaseUserId: string, now = Date.now()): 
 
 export function cacheCurrentUser(user: CurrentUser, now = Date.now()) {
   if (entries.size >= MAX_ENTRIES) entries.clear();
-  entries.set(user.supabaseUserId, { user, expiresAt: now + TTL_MS });
+  entries.set(user.id, { user, expiresAt: now + TTL_MS });
 }
 
 export function invalidateCurrentUser(userId: string) {
-  for (const [key, value] of entries) if (value.user.id === userId) entries.delete(key);
+  entries.delete(userId);
 }
 
 export function clearCurrentUserCache() {

@@ -2,12 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Checkbox, Field, Icon, Input } from "@/components/ui";
-import { authErrorMessage } from "@/lib/auth-errors";
-import { createClient } from "@/lib/supabase/client";
+import { errorMessage } from "@/lib/api/errors";
+import { useRegister } from "../hooks";
+import { safeNextPath } from "../redirect";
 import { registerSchema, type RegisterValues } from "@/schemas/auth";
 import { FormAlert } from "./AuthCard";
 import { PasswordInput } from "./PasswordInput";
@@ -15,6 +16,8 @@ import styles from "./forms.module.scss";
 
 export function RegisterForm() {
   const router = useRouter();
+  const next = safeNextPath(useSearchParams().get("next"));
+  const registerAccount = useRegister();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -27,24 +30,19 @@ export function RegisterForm() {
 
   const onSubmit = async (values: RegisterValues) => {
     setError(null);
-    const supabase = createClient();
-    const { data, error: authError } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: {
-        data: { full_name: values.fullName, phone: values.phone, requested_account_type: values.accountType },
-      },
-    });
-
-    if (authError) {
-      setError(authErrorMessage(authError, "Не удалось создать аккаунт. Попробуйте ещё раз."));
+    try {
+      await registerAccount.mutateAsync({
+        email: values.email,
+        password: values.password,
+        fullName: values.fullName,
+        phone: values.phone,
+        accountType: values.accountType,
+      });
+    } catch (err) {
+      setError(errorMessage(err));
       return;
     }
-    if (!data.session) {
-      router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
-      return;
-    }
-    router.push(values.accountType === "BUSINESS_OWNER" ? "/owner" : "/account");
+    router.push(values.accountType === "BUSINESS_OWNER" ? "/owner" : (next ?? "/account"));
     router.refresh();
   };
 

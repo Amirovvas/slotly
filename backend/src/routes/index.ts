@@ -1,12 +1,13 @@
 import { Router, type RequestHandler } from "express";
 import { accountController as account } from "../controllers/account.controller.js";
+import { authController } from "../controllers/auth.controller.js";
 import { bookingController as booking } from "../controllers/booking.controller.js";
 import { businessController as biz } from "../controllers/business.controller.js";
 import { engagementController as eng } from "../controllers/engagement.controller.js";
 import { uploadController } from "../controllers/upload.controller.js";
 import { optionalAuthenticate } from "../middlewares/authenticate.js";
 import { loadCurrentUserIfAny, requireAuth, requireRole } from "../middlewares/current-user.js";
-import { strictRateLimiter } from "../middlewares/rate-limit.js";
+import { authRateLimiter, strictRateLimiter } from "../middlewares/rate-limit.js";
 import { healthRouter } from "./health.routes.js";
 
 const optionalAuth: RequestHandler[] = [optionalAuthenticate, loadCurrentUserIfAny];
@@ -16,6 +17,10 @@ export const apiRouter = Router();
 
 apiRouter.use("/health", healthRouter);
 
+apiRouter.post("/auth/register", authRateLimiter, authController.register);
+apiRouter.post("/auth/login", authRateLimiter, authController.login);
+apiRouter.post("/auth/logout", authController.logout);
+apiRouter.post("/auth/change-password", authRateLimiter, auth, authController.changePassword);
 apiRouter.get("/auth/me", auth, account.me);
 apiRouter.get("/users/me", auth, account.me);
 apiRouter.patch("/users/me", auth, account.updateMe);

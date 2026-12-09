@@ -1,7 +1,7 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
-import { POOL_SIZE, prisma, warmUpPool } from "./config/prisma.js";
+import { POOL_SIZE, pool, warmUpPool } from "./config/db.js";
 import { startScheduler } from "./jobs/scheduler.js";
 
 const app = createApp();
@@ -20,7 +20,7 @@ async function shutdown(signal: string) {
   logger.info(`${signal} received, shutting down`);
   stopScheduler();
   server.close(async () => {
-    await prisma.$disconnect();
+    await pool.end();
     process.exit(0);
   });
   setTimeout(() => process.exit(1), 10_000).unref();

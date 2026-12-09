@@ -1,6 +1,9 @@
 import { ApiError } from "./client";
 
 const known: [RegExp, string][] = [
+  [/Invalid email or password/i, "Неверный email или пароль."],
+  [/user with this email already exists/i, "Пользователь с таким email уже существует."],
+  [/Current password is incorrect/i, "Текущий пароль указан неверно."],
   [/no longer available/i, "Это время уже заняли. Выберите другой слот."],
   [/Free cancellation is available up to (\d+)/i, "Бесплатная отмена доступна не позднее чем за $1 ч до визита."],
   [/Rescheduling is available up to (\d+)/i, "Перенос доступен не позднее чем за $1 ч до визита."],
@@ -16,8 +19,6 @@ const known: [RegExp, string][] = [
   [/Specialist does not provide/i, "Мастер не оказывает эту услугу в этом филиале."],
   [/too large/i, "Файл слишком большой."],
   [/Only JPEG, PNG or WebP/i, "Подходят только JPG, PNG или WebP."],
-  [/uploads are not configured/i, "Загрузка файлов пока недоступна."],
-  [/Could not store the file/i, "Не удалось сохранить файл. Попробуйте ещё раз."],
 ];
 
 const byStatus: Record<number, string> = {

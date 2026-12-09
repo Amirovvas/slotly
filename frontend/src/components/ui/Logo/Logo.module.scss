@@ -5,12 +5,32 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+
+  &:hover .mark {
+    transform: rotate(-6deg) scale(1.05);
+  }
+}
+
+.mark {
+  display: inline-flex;
+  border-radius: 10.5px;
+  box-shadow: 0 6px 16px -6px rgba(17, 122, 92, 0.55);
+  transition: transform 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .wordmark {
   font-size: 28px;
   line-height: 41px;
-  font-weight: $fw-bold;
+  font-weight: 800;
   color: $color-text;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.04em;
+  padding-right: 0.04em;
+}
+
+.accent {
+  color: $color-brand;
 }

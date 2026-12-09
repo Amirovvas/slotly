@@ -1,4 +1,4 @@
-import { prisma } from "../../config/prisma.js";
+import { pool } from "../../config/db.js";
 import { appointmentRepository } from "../../repositories/appointment.repository.js";
 import { branchRepository, employeeRepository, serviceRepository } from "../../repositories/catalog.repository.js";
 import { scheduleRepository } from "../../repositories/schedule.repository.js";
@@ -23,7 +23,7 @@ export interface SpecialistSlots {
 
 type BusyBySpecialist = (BusyInterval & { specialistId: string })[];
 
-async function loadBookingContext(query: Omit<AvailabilityQuery, "date">, db: Db = prisma) {
+async function loadBookingContext(query: Omit<AvailabilityQuery, "date">, db: Db = pool) {
   const [branchWithBusiness, service, specialists] = await Promise.all([
     branchRepository.findByIdWithBusiness(query.branchId, db),
     serviceRepository.findById(query.serviceId, db),
@@ -52,7 +52,7 @@ export interface DaySchedule {
 export const availabilityService = {
   loadContext: loadBookingContext,
 
-  async loadSchedule(ctx: BookingContext, date: string, db: Db = prisma): Promise<DaySchedule> {
+  async loadSchedule(ctx: BookingContext, date: string, db: Db = pool): Promise<DaySchedule> {
     const ids = ctx.specialists.map((s) => s.id);
     const weekday = isoWeekday(date);
     const [branchHours, specialistHours, exceptions] = await Promise.all([
@@ -75,14 +75,12 @@ export const availabilityService = {
   },
 
   async loadBusy(ctx: BookingContext, date: string, opts: { excludeAppointmentId?: string; holdOwnerId?: string; now: Date; db?: Db }): Promise<BusyBySpecialist> {
-    const db = opts.db ?? prisma;
+    const db = opts.db ?? pool;
     const ids = ctx.specialists.map((s) => s.id);
     const dayStart = zonedToUtc(date, 0, ctx.branch.timezone);
     const dayEnd = zonedToUtc(addDays(date, 1), 0, ctx.branch.timezone);
-    const [busy, holds] = await Promise.all([
-      appointmentRepository.findBusy(ids, dayStart, dayEnd, opts.excludeAppointmentId, db),
-      appointmentRepository.findActiveHolds(ids, dayStart, dayEnd, opts.now, opts.holdOwnerId, db),
-    ]);
+    const busy = await appointmentRepository.findBusy(ids, dayStart, dayEnd, opts.excludeAppointmentId, db);
+    const holds = await appointmentRepository.findActiveHolds(ids, dayStart, dayEnd, opts.now, opts.holdOwnerId, db);
     return [...busy, ...holds];
   },
 

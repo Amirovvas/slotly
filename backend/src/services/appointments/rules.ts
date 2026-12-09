@@ -1,4 +1,4 @@
-import type { AppointmentStatus, MembershipRole } from "../../generated/prisma/client.js";
+import type { AppointmentStatus, MembershipRole } from "../../types/models.js";
 
 export const TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
   PENDING: ["CONFIRMED", "CANCELLED"],

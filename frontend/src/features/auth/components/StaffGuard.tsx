@@ -6,7 +6,7 @@ import { Logo, Skeleton } from "@/components/ui";
 import { homeFor, isStaffHome, useMe } from "@/features/auth/hooks";
 import styles from "./StaffGuard.module.scss";
 
-const STAFF_ALLOWED = ["/owner", "/specialist", "/help", "/terms", "/privacy", "/account", "/reset-password"];
+const STAFF_ALLOWED = ["/owner", "/specialist", "/help", "/terms", "/privacy", "/account", "/change-password"];
 
 const isAllowed = (path: string) => STAFF_ALLOWED.some((p) => path === p || path.startsWith(`${p}/`));
 
@@ -14,7 +14,7 @@ export function StaffGuard() {
   const pathname = usePathname();
   const router = useRouter();
   const me = useMe();
-  const home = me.data ? homeFor(me.data, me.session) : null;
+  const home = me.data ? homeFor(me.data) : null;
   const redirect = home !== null && isStaffHome(home) && !isAllowed(pathname);
 
   useEffect(() => {

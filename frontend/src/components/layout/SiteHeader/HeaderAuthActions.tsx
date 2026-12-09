@@ -8,7 +8,7 @@ import styles from "./SiteHeader.module.scss";
 export function HeaderAuthActions({ variant }: { variant: "marketplace" | "app" }) {
   const me = useMe();
 
-  if (me.session === undefined) return <Skeleton width={200} height={44} />;
+  if (me.isResolving) return <Skeleton width={200} height={44} />;
 
   if (!me.isSignedIn) {
     return variant === "marketplace" ? (
@@ -28,7 +28,7 @@ export function HeaderAuthActions({ variant }: { variant: "marketplace" | "app" 
   }
 
   return (
-    <Link href={homeFor(me.data, me.session)} className={styles.accountLink}>
+    <Link href={homeFor(me.data)} className={styles.accountLink}>
       <Avatar name={me.data?.fullName ?? "?"} src={me.data?.avatarUrl} size={36} />
       <span>{me.data?.fullName.split(" ")[0] ?? "Кабинет"}</span>
     </Link>

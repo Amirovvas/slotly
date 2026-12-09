@@ -1,14 +1,12 @@
 import { businessRepository } from "../repositories/business.repository.js";
 import { employeeRepository } from "../repositories/catalog.repository.js";
 import { userRepository, type UserWithAccess } from "../repositories/user.repository.js";
-import type { AuthIdentity, CurrentUser } from "../types/auth.js";
+import type { CurrentUser } from "../types/auth.js";
 import { AppError } from "../utils/app-error.js";
-import { isUniqueViolation } from "../utils/db-errors.js";
 import { cacheCurrentUser, getCachedCurrentUser, invalidateCurrentUser } from "./current-user-cache.js";
 
 export const toCurrentUser = (user: UserWithAccess): CurrentUser => ({
   id: user.id,
-  supabaseUserId: user.supabaseUserId,
   email: user.email,
   fullName: user.fullName,
   roles: user.roles.map((r) => r.role),
@@ -16,35 +14,15 @@ export const toCurrentUser = (user: UserWithAccess): CurrentUser => ({
 });
 
 export const userService = {
-  async syncFromIdentity(identity: AuthIdentity): Promise<CurrentUser> {
-    const cached = getCachedCurrentUser(identity.supabaseUserId);
+  async loadCurrentUser(userId: string): Promise<CurrentUser> {
+    const cached = getCachedCurrentUser(userId);
     if (cached) return cached;
 
-    const existing = await userRepository.findBySupabaseId(identity.supabaseUserId);
-    if (existing) {
-      const current = toCurrentUser(existing);
-      cacheCurrentUser(current);
-      return current;
-    }
-
-    if (!identity.email) throw AppError.badRequest("Account has no email address");
-
-    try {
-      const created = await userRepository.createWithCustomerRole({
-        supabaseUserId: identity.supabaseUserId,
-        email: identity.email,
-        fullName: identity.fullName?.trim() || identity.email.split("@")[0]!,
-        phone: identity.phone,
-      });
-      return toCurrentUser(created);
-    } catch (err) {
-      if (isUniqueViolation(err)) {
-        const again = await userRepository.findBySupabaseId(identity.supabaseUserId);
-        if (again) return toCurrentUser(again);
-        throw AppError.conflict("Email is already linked to another account");
-      }
-      throw err;
-    }
+    const user = await userRepository.findById(userId);
+    if (!user) throw AppError.unauthorized("Account no longer exists");
+    const current = toCurrentUser(user);
+    cacheCurrentUser(current);
+    return current;
   },
 
   async getProfile(userId: string) {

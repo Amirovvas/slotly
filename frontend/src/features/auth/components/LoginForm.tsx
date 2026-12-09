@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Field, Input } from "@/components/ui";
-import { authErrorMessage } from "@/lib/auth-errors";
-import { createClient } from "@/lib/supabase/client";
+import { errorMessage } from "@/lib/api/errors";
+import { useSignIn } from "../hooks";
+import { safeNextPath } from "../redirect";
 import { loginSchema, type LoginValues } from "@/schemas/auth";
 import { FormAlert } from "./AuthCard";
 import { PasswordInput } from "./PasswordInput";
@@ -17,6 +17,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
+  const signIn = useSignIn();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -26,14 +27,13 @@ export function LoginForm() {
 
   const onSubmit = async (values: LoginValues) => {
     setError(null);
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword(values);
-
-    if (authError) {
-      setError(authErrorMessage(authError, "Неверный email или пароль."));
+    try {
+      await signIn.mutateAsync(values);
+    } catch (err) {
+      setError(errorMessage(err));
       return;
     }
-    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+    router.push(safeNextPath(next) ?? "/account");
     router.refresh();
   };
 
@@ -43,16 +43,7 @@ export function LoginForm() {
       <Field label="Email" htmlFor="email" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" icon="mail" placeholder="you@mail.ru" invalid={!!errors.email} {...register("email")} />
       </Field>
-      <Field
-        label="Пароль"
-        htmlFor="password"
-        error={errors.password?.message}
-        aside={
-          <Link href="/forgot-password" className={styles.asideLink}>
-            Забыли пароль?
-          </Link>
-        }
-      >
+      <Field label="Пароль" htmlFor="password" error={errors.password?.message}>
         <PasswordInput id="password" autoComplete="current-password" icon="lock" placeholder="••••••••" invalid={!!errors.password} {...register("password")} />
       </Field>
       <Button type="submit" size="xl" fullWidth loading={isSubmitting}>

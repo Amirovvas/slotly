@@ -1,15 +1,11 @@
-import type { MembershipRole, Role } from "../generated/prisma/client.js";
+import type { MembershipRole, Role } from "./models.js";
 
 export interface AuthIdentity {
-  supabaseUserId: string;
-  email: string | undefined;
-  fullName?: string;
-  phone?: string;
+  userId: string;
 }
 
 export interface CurrentUser {
   id: string;
-  supabaseUserId: string;
   email: string;
   fullName: string;
   roles: Role[];

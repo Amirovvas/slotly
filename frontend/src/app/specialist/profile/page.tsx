@@ -60,7 +60,7 @@ function Profile({ specialist }: { specialist: Specialist }) {
         </h2>
         <p className={styles.muted}>Если владелец студии выдал вам временный пароль, замените его на свой.</p>
         <div className={styles.formActions}>
-          <Button href="/reset-password" variant="secondary" size="md">
+          <Button href="/change-password" variant="secondary" size="md">
             Сменить пароль
           </Button>
         </div>

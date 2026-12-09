@@ -1,44 +1,31 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Session } from "@supabase/supabase-js";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { isStatus } from "@/lib/api/errors";
 import { http } from "@/lib/api/request";
 import { qk } from "@/lib/query-keys";
-import { createClient } from "@/lib/supabase/client";
 import type { Me } from "@/types/api-models";
 import { useSelectedBusinessId } from "./selected-business";
 
-export function useSession() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  return session;
+async function fetchMe(): Promise<Me | null> {
+  try {
+    return await http.get<Me>("/auth/me");
+  } catch (err) {
+    if (isStatus(err, 401)) return null;
+    throw err;
+  }
 }
 
 export function useMe() {
-  const session = useSession();
-  const query = useQuery({
-    queryKey: [...qk.me, session?.user.id],
-    queryFn: () => http.get<Me>("/auth/me"),
-    enabled: !!session,
-    staleTime: 5 * 60_000,
-  });
-  return { ...query, session, isSignedIn: !!session, isResolving: session === undefined || (!!session && query.isPending) };
+  const query = useQuery({ queryKey: qk.me, queryFn: fetchMe, staleTime: 5 * 60_000 });
+  return { ...query, data: query.data ?? undefined, isSignedIn: !!query.data, isResolving: query.isPending };
 }
 
-export function homeFor(me: Me | undefined, session?: Session | null) {
+export function homeFor(me: Me | undefined) {
   if (!me) return "/customer/appointments";
   if (me.memberships.some((m) => m.role === "OWNER" || m.role === "MANAGER") || me.roles.includes("BUSINESS_OWNER")) return "/owner";
   if (me.employees.length > 0) return "/specialist";
-  if (session?.user.user_metadata?.requested_account_type === "BUSINESS_OWNER") return "/owner";
   return "/customer/appointments";
 }
 
@@ -46,11 +33,34 @@ export function isStaffHome(path: string) {
   return path === "/owner" || path === "/specialist";
 }
 
+export function useSignIn() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: { email: string; password: string }) => http.post<Me>("/auth/login", values),
+    onSuccess: (me) => queryClient.setQueryData(qk.me, me),
+  });
+}
+
+export function useRegister() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: { email: string; password: string; fullName: string; phone?: string; accountType: "CUSTOMER" | "BUSINESS_OWNER" }) =>
+      http.post<Me>("/auth/register", values),
+    onSuccess: (me) => queryClient.setQueryData(qk.me, me),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (values: { currentPassword: string; newPassword: string }) => http.post<null>("/auth/change-password", values),
+  });
+}
+
 export function useSignOut() {
   const router = useRouter();
   const queryClient = useQueryClient();
   return async () => {
-    await createClient().auth.signOut();
+    await http.post("/auth/logout").catch(() => undefined);
     queryClient.clear();
     router.push("/login");
     router.refresh();

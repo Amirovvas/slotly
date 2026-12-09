@@ -63,7 +63,7 @@ export function ProfileView() {
         <h2 className={styles.cardTitle}>Безопасность</h2>
         <p className={styles.muted}>Пароль и вход в аккаунт.</p>
         <div className={styles.formActions}>
-          <Button href="/reset-password" variant="secondary" size="md">
+          <Button href="/change-password" variant="secondary" size="md">
             Сменить пароль
           </Button>
           <Button variant="danger" size="md" iconLeft="logOut" onClick={signOut}>

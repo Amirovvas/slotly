@@ -1,27 +1,13 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const GUEST_PAGES = ["/register", "/login", "/forgot-password", "/reset-password", "/verify-email", "/terms", "/privacy"];
+const SESSION_COOKIE = "slotly_session";
+const GUEST_PAGES = ["/register", "/login", "/terms", "/privacy"];
 const AUTH_PAGES = ["/login", "/register"];
 
 const isGuestPage = (pathname: string) => GUEST_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (cookiesToSet) => {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-
-  const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims?.sub);
+export function proxy(request: NextRequest) {
+  const signedIn = request.cookies.has(SESSION_COOKIE);
   const { pathname, search } = request.nextUrl;
 
   if (!signedIn && !isGuestPage(pathname)) {
@@ -38,9 +24,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|images/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml)$).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|images/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml)$).*)"],
 };

@@ -1,6 +1,3 @@
--- CreateSchema
-CREATE SCHEMA IF NOT EXISTS "public";
-
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('CUSTOMER', 'BUSINESS_OWNER', 'SPECIALIST');
 
@@ -26,40 +23,31 @@ CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'CONFIRMED', 'COMPLETED', 'C
 CREATE TYPE "AppointmentEventType" AS ENUM ('CREATED', 'STATUS_CHANGED', 'RESCHEDULED', 'CANCELLED');
 
 -- CreateEnum
-CREATE TYPE "PaymentMethod" AS ENUM ('ONLINE_FULL', 'ONLINE_DEPOSIT', 'ON_SITE');
-
--- CreateEnum
-CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'PAID', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED');
-
--- CreateEnum
-CREATE TYPE "RefundStatus" AS ENUM ('PENDING', 'SUCCEEDED', 'FAILED');
-
--- CreateEnum
 CREATE TYPE "WaitlistStatus" AS ENUM ('WAITING', 'OFFERED', 'BOOKED', 'EXPIRED', 'CANCELLED');
 
 -- CreateEnum
 CREATE TYPE "LoyaltyTransactionType" AS ENUM ('EARN', 'REDEEM', 'ADJUST');
 
 -- CreateEnum
-CREATE TYPE "NotificationType" AS ENUM ('APPOINTMENT_CREATED', 'APPOINTMENT_CONFIRMED', 'APPOINTMENT_CANCELLED', 'APPOINTMENT_RESCHEDULED', 'APPOINTMENT_REMINDER', 'PAYMENT_SUCCESS', 'PAYMENT_FAILED', 'REFUND_UPDATED', 'WAITLIST_SLOT_AVAILABLE', 'NEW_REVIEW');
+CREATE TYPE "NotificationType" AS ENUM ('APPOINTMENT_CREATED', 'APPOINTMENT_CONFIRMED', 'APPOINTMENT_CANCELLED', 'APPOINTMENT_RESCHEDULED', 'APPOINTMENT_REMINDER', 'WAITLIST_SLOT_AVAILABLE', 'NEW_REVIEW');
 
 -- CreateTable
 CREATE TABLE "users" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "supabase_user_id" UUID NOT NULL,
     "email" TEXT NOT NULL,
     "full_name" TEXT NOT NULL,
     "phone" TEXT,
     "avatar_url" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "user_roles" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
     "role" "Role" NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -69,19 +57,19 @@ CREATE TABLE "user_roles" (
 
 -- CreateTable
 CREATE TABLE "business_memberships" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "role" "MembershipRole" NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "business_memberships_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "business_categories" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "description" TEXT,
@@ -92,7 +80,7 @@ CREATE TABLE "business_categories" (
 
 -- CreateTable
 CREATE TABLE "businesses" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
     "description" TEXT,
@@ -103,23 +91,22 @@ CREATE TABLE "businesses" (
     "status" "BusinessStatus" NOT NULL DEFAULT 'ACTIVE',
     "average_rating" DECIMAL(2,1) NOT NULL DEFAULT 0,
     "reviews_count" INTEGER NOT NULL DEFAULT 0,
-    "currency" CHAR(3) NOT NULL DEFAULT 'RUB',
+    "currency" CHAR(3) NOT NULL DEFAULT 'KGS',
     "cancellation_window_hours" INTEGER NOT NULL DEFAULT 24,
     "buffer_minutes" INTEGER NOT NULL DEFAULT 0,
     "min_lead_minutes" INTEGER NOT NULL DEFAULT 60,
     "booking_horizon_days" INTEGER NOT NULL DEFAULT 60,
     "slot_step_minutes" INTEGER NOT NULL DEFAULT 15,
-    "deposit_percent" INTEGER NOT NULL DEFAULT 0,
     "auto_confirm" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "businesses_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "branches" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "business_id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "address" TEXT NOT NULL,
@@ -127,17 +114,17 @@ CREATE TABLE "branches" (
     "latitude" DECIMAL(9,6),
     "longitude" DECIMAL(9,6),
     "phone" TEXT,
-    "timezone" TEXT NOT NULL DEFAULT 'Europe/Moscow',
+    "timezone" TEXT NOT NULL DEFAULT 'Asia/Bishkek',
     "status" "BranchStatus" NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "branches_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "employees" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "branch_id" UUID NOT NULL,
@@ -146,14 +133,14 @@ CREATE TABLE "employees" (
     "photo_url" TEXT,
     "employment_status" "EmploymentStatus" NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "employees_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "services" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "business_id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
@@ -163,14 +150,14 @@ CREATE TABLE "services" (
     "image_url" TEXT,
     "is_active" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "services_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "specialist_services" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "specialist_id" UUID NOT NULL,
     "service_id" UUID NOT NULL,
 
@@ -179,7 +166,7 @@ CREATE TABLE "specialist_services" (
 
 -- CreateTable
 CREATE TABLE "working_hours" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "branch_id" UUID NOT NULL,
     "specialist_id" UUID,
     "day_of_week" SMALLINT NOT NULL,
@@ -192,7 +179,7 @@ CREATE TABLE "working_hours" (
 
 -- CreateTable
 CREATE TABLE "schedule_exceptions" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "branch_id" UUID,
     "specialist_id" UUID,
     "date" DATE NOT NULL,
@@ -207,7 +194,7 @@ CREATE TABLE "schedule_exceptions" (
 
 -- CreateTable
 CREATE TABLE "appointments" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "branch_id" UUID NOT NULL,
@@ -223,14 +210,14 @@ CREATE TABLE "appointments" (
     "cancelled_at" TIMESTAMPTZ(3),
     "reminder_sent_at" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "appointments_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "appointment_events" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "appointment_id" UUID NOT NULL,
     "type" "AppointmentEventType" NOT NULL,
     "from_status" "AppointmentStatus",
@@ -246,7 +233,7 @@ CREATE TABLE "appointment_events" (
 
 -- CreateTable
 CREATE TABLE "slot_holds" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "specialist_id" UUID NOT NULL,
     "customer_id" UUID NOT NULL,
     "waitlist_id" UUID,
@@ -260,7 +247,7 @@ CREATE TABLE "slot_holds" (
 
 -- CreateTable
 CREATE TABLE "favorites" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -270,7 +257,7 @@ CREATE TABLE "favorites" (
 
 -- CreateTable
 CREATE TABLE "reviews" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "appointment_id" UUID NOT NULL,
@@ -279,14 +266,14 @@ CREATE TABLE "reviews" (
     "reply" TEXT,
     "replied_at" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "waitlist" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "branch_id" UUID NOT NULL,
@@ -300,27 +287,27 @@ CREATE TABLE "waitlist" (
     "offered_specialist_id" UUID,
     "offer_expires_at" TIMESTAMPTZ(3),
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "waitlist_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "loyalty_programs" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "business_id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "points_per_unit" DECIMAL(6,2) NOT NULL,
     "is_active" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
+    "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "loyalty_programs_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "loyalty_transactions" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "customer_id" UUID NOT NULL,
     "business_id" UUID NOT NULL,
     "appointment_id" UUID,
@@ -333,55 +320,8 @@ CREATE TABLE "loyalty_transactions" (
 );
 
 -- CreateTable
-CREATE TABLE "payments" (
-    "id" UUID NOT NULL,
-    "appointment_id" UUID NOT NULL,
-    "customer_id" UUID NOT NULL,
-    "business_id" UUID NOT NULL,
-    "amount" DECIMAL(10,2) NOT NULL,
-    "refunded_amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
-    "currency" CHAR(3) NOT NULL,
-    "method" "PaymentMethod" NOT NULL,
-    "status" "PaymentStatus" NOT NULL DEFAULT 'PENDING',
-    "provider" TEXT,
-    "provider_reference" TEXT,
-    "idempotency_key" TEXT NOT NULL,
-    "paid_at" TIMESTAMPTZ(3),
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
-
-    CONSTRAINT "payments_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "refunds" (
-    "id" UUID NOT NULL,
-    "payment_id" UUID NOT NULL,
-    "amount" DECIMAL(10,2) NOT NULL,
-    "status" "RefundStatus" NOT NULL DEFAULT 'PENDING',
-    "reason" TEXT,
-    "provider_reference" TEXT,
-    "idempotency_key" TEXT NOT NULL,
-    "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMPTZ(3) NOT NULL,
-
-    CONSTRAINT "refunds_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "payment_webhook_events" (
-    "id" UUID NOT NULL,
-    "provider" TEXT NOT NULL,
-    "event_id" TEXT NOT NULL,
-    "type" TEXT NOT NULL,
-    "processed_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "payment_webhook_events_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "notifications" (
-    "id" UUID NOT NULL,
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
     "type" "NotificationType" NOT NULL,
     "title" TEXT NOT NULL,
@@ -508,30 +448,6 @@ CREATE INDEX "loyalty_transactions_customer_id_business_id_idx" ON "loyalty_tran
 CREATE UNIQUE INDEX "loyalty_transactions_appointment_id_type_key" ON "loyalty_transactions"("appointment_id", "type");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "payments_idempotency_key_key" ON "payments"("idempotency_key");
-
--- CreateIndex
-CREATE INDEX "payments_appointment_id_idx" ON "payments"("appointment_id");
-
--- CreateIndex
-CREATE INDEX "payments_customer_id_created_at_idx" ON "payments"("customer_id", "created_at");
-
--- CreateIndex
-CREATE INDEX "payments_business_id_created_at_idx" ON "payments"("business_id", "created_at");
-
--- CreateIndex
-CREATE UNIQUE INDEX "payments_provider_provider_reference_key" ON "payments"("provider", "provider_reference");
-
--- CreateIndex
-CREATE UNIQUE INDEX "refunds_idempotency_key_key" ON "refunds"("idempotency_key");
-
--- CreateIndex
-CREATE INDEX "refunds_payment_id_idx" ON "refunds"("payment_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "payment_webhook_events_provider_event_id_key" ON "payment_webhook_events"("provider", "event_id");
-
--- CreateIndex
 CREATE INDEX "notifications_user_id_is_read_created_at_idx" ON "notifications"("user_id", "is_read", "created_at");
 
 -- AddForeignKey
@@ -652,23 +568,10 @@ ALTER TABLE "loyalty_transactions" ADD CONSTRAINT "loyalty_transactions_business
 ALTER TABLE "loyalty_transactions" ADD CONSTRAINT "loyalty_transactions_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "appointments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "payments" ADD CONSTRAINT "payments_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "appointments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "payments" ADD CONSTRAINT "payments_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "payments" ADD CONSTRAINT "payments_business_id_fkey" FOREIGN KEY ("business_id") REFERENCES "businesses"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "refunds" ADD CONSTRAINT "refunds_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "payments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- ─────────────────────────────────────────────────────────────────────
--- Hand-written constraints (not expressible in Prisma schema).
--- Keep in sync with docs/DATABASE.md.
+-- Constraints and indexes beyond plain columns
 -- ─────────────────────────────────────────────────────────────────────
 
 -- Double-booking protection: no two active appointments of the same
@@ -695,8 +598,6 @@ ALTER TABLE "slot_holds"
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_rating_range" CHECK ("rating" BETWEEN 1 AND 5);
 ALTER TABLE "services" ADD CONSTRAINT "services_duration_positive" CHECK ("duration_minutes" > 0);
 ALTER TABLE "services" ADD CONSTRAINT "services_price_non_negative" CHECK ("price" >= 0);
-ALTER TABLE "payments" ADD CONSTRAINT "payments_amount_non_negative" CHECK ("amount" >= 0 AND "refunded_amount" >= 0 AND "refunded_amount" <= "amount");
-ALTER TABLE "refunds" ADD CONSTRAINT "refunds_amount_positive" CHECK ("amount" > 0);
 ALTER TABLE "working_hours" ADD CONSTRAINT "working_hours_valid" CHECK (
   "day_of_week" BETWEEN 1 AND 7 AND "start_minute" >= 0 AND "end_minute" <= 1440 AND "end_minute" > "start_minute"
 );
@@ -706,7 +607,7 @@ ALTER TABLE "schedule_exceptions" ADD CONSTRAINT "schedule_exceptions_range" CHE
 );
 ALTER TABLE "waitlist" ADD CONSTRAINT "waitlist_time_range" CHECK ("preferred_time_end" > "preferred_time_start");
 ALTER TABLE "businesses" ADD CONSTRAINT "businesses_rules_valid" CHECK (
-  "deposit_percent" BETWEEN 0 AND 100 AND "buffer_minutes" >= 0 AND "slot_step_minutes" > 0
+  "buffer_minutes" >= 0 AND "slot_step_minutes" > 0
   AND "cancellation_window_hours" >= 0 AND "min_lead_minutes" >= 0 AND "booking_horizon_days" > 0
 );
 
@@ -715,7 +616,7 @@ ALTER TABLE "businesses" ADD CONSTRAINT "businesses_rules_valid" CHECK (
 CREATE UNIQUE INDEX "working_hours_specialist_day_key" ON "working_hours" ("specialist_id", "day_of_week") WHERE "specialist_id" IS NOT NULL;
 CREATE UNIQUE INDEX "working_hours_branch_day_key" ON "working_hours" ("branch_id", "day_of_week") WHERE "specialist_id" IS NULL;
 
--- Row Level Security: all app data goes through the Express API (Prisma).
+-- Row Level Security: all app data goes through the Express API.
 -- RLS on with NO policies blocks direct access via the public anon/publishable key.
 DO $$
 DECLARE t text;
@@ -723,9 +624,9 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[
     'users','user_roles','business_memberships','business_categories','businesses','branches','employees',
     'services','specialist_services','working_hours','schedule_exceptions','appointments','appointment_events',
-    'slot_holds','favorites','reviews','waitlist','loyalty_programs','loyalty_transactions','payments',
-    'refunds','payment_webhook_events','notifications'
+    'slot_holds','favorites','reviews','waitlist','loyalty_programs','loyalty_transactions','notifications'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
   END LOOP;
 END $$;
+

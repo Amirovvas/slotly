@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { prisma } from "../config/prisma.js";
+import { pool } from "../config/db.js";
 import { sendSuccess } from "../utils/response.js";
 
 export const healthRouter = Router();
@@ -9,6 +9,6 @@ healthRouter.get("/", (_req, res) => {
 });
 
 healthRouter.get("/db", async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
+  await pool.query("SELECT 1");
   sendSuccess(res, { status: "ok", database: "connected" });
 });

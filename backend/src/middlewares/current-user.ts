@@ -1,17 +1,17 @@
 import type { RequestHandler } from "express";
-import type { Role } from "../generated/prisma/client.js";
+import type { Role } from "../types/models.js";
 import { userService } from "../services/user.service.js";
 import { AppError } from "../utils/app-error.js";
 import { authenticate } from "./authenticate.js";
 
 export const loadCurrentUser: RequestHandler = async (req, _res, next) => {
   if (!req.auth) throw AppError.unauthorized();
-  req.user = await userService.syncFromIdentity(req.auth);
+  req.user = await userService.loadCurrentUser(req.auth.userId);
   next();
 };
 
 export const loadCurrentUserIfAny: RequestHandler = async (req, _res, next) => {
-  if (req.auth) req.user = await userService.syncFromIdentity(req.auth);
+  if (req.auth) req.user = await userService.loadCurrentUser(req.auth.userId).catch(() => undefined);
   next();
 };
 

@@ -1,46 +1,26 @@
 import type { RequestHandler } from "express";
-import { supabase } from "../config/supabase.js";
-import type { AuthIdentity } from "../types/auth.js";
 import { AppError } from "../utils/app-error.js";
+import { SESSION_COOKIE, verifySessionToken } from "../utils/session.js";
 
-export type TokenVerifier = (token: string) => Promise<AuthIdentity | null>;
-
-export const verifySupabaseToken: TokenVerifier = async (token) => {
-  const { data, error } = await supabase.auth.getClaims(token);
-  if (error || !data?.claims.sub) return null;
-
-  const claims = data.claims as Record<string, unknown> & { sub: string };
-  const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;
-  return {
-    supabaseUserId: claims.sub,
-    email: typeof claims.email === "string" ? claims.email : undefined,
-    fullName: typeof metadata.full_name === "string" ? metadata.full_name : undefined,
-    phone: typeof metadata.phone === "string" ? metadata.phone : undefined,
-  };
+const sessionToken = (cookies: unknown) => {
+  const value = (cookies as Record<string, unknown> | undefined)?.[SESSION_COOKIE];
+  return typeof value === "string" && value ? value : undefined;
 };
 
-const verifier: TokenVerifier = verifySupabaseToken;
-
-const extractBearer = (header: string | undefined) =>
-  header?.startsWith("Bearer ") ? header.slice(7).trim() || undefined : undefined;
-
-export const authenticate: RequestHandler = async (req, _res, next) => {
-  const token = extractBearer(req.headers.authorization);
+export const authenticate: RequestHandler = (req, _res, next) => {
+  const token = sessionToken(req.cookies);
   if (!token) throw AppError.unauthorized();
 
-  const identity = await verifier(token);
-  if (!identity) throw AppError.unauthorized("Invalid or expired token");
+  const userId = verifySessionToken(token);
+  if (!userId) throw AppError.unauthorized("Invalid or expired session");
 
-  req.auth = identity;
+  req.auth = { userId };
   next();
 };
 
-export const optionalAuthenticate: RequestHandler = async (req, _res, next) => {
-  const token = extractBearer(req.headers.authorization);
-  if (token) {
-    const identity = await verifier(token);
-    if (!identity) throw AppError.unauthorized("Invalid or expired token");
-    req.auth = identity;
-  }
+export const optionalAuthenticate: RequestHandler = (req, _res, next) => {
+  const token = sessionToken(req.cookies);
+  const userId = token ? verifySessionToken(token) : null;
+  if (userId) req.auth = { userId };
   next();
 };

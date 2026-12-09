@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { prisma } from "../config/prisma.js";
+import { transaction } from "../config/db.js";
 import { scheduleRepository } from "../repositories/schedule.repository.js";
 import type { CurrentUser } from "../types/auth.js";
 import { AppError } from "../utils/app-error.js";
@@ -46,7 +46,7 @@ export const scheduleService = {
   async setBranchHours(user: CurrentUser, branchId: string, input: WeekInput) {
     const branch = await branchService.requireExisting(branchId);
     accessService.assertBusinessRole(user, branch.businessId);
-    await prisma.$transaction((tx) => scheduleRepository.replaceWeek({ branchId, specialistId: null }, toRows(input), tx));
+    await transaction((tx) => scheduleRepository.replaceWeek({ branchId, specialistId: null }, toRows(input), tx));
     return this.getBranchHours(branchId);
   },
 
@@ -58,7 +58,7 @@ export const scheduleService = {
   async setSpecialistHours(user: CurrentUser, specialistId: string, input: WeekInput) {
     const specialist = await specialistService.requireExisting(specialistId);
     accessService.assertCanManageSpecialist(user, specialist);
-    await prisma.$transaction((tx) =>
+    await transaction((tx) =>
       scheduleRepository.replaceWeek({ branchId: specialist.branchId, specialistId }, toRows(input), tx),
     );
     return this.getSpecialistHours(specialistId);
@@ -68,7 +68,8 @@ export const scheduleService = {
     await specialistService.requireExisting(specialistId);
     const rows = await scheduleRepository.listExceptions({
       specialistId,
-      ...((query.from || query.to) && { date: { ...(query.from && { gte: dayToDate(query.from) }), ...(query.to && { lte: dayToDate(query.to) }) } }),
+      from: query.from ? dayToDate(query.from) : undefined,
+      to: query.to ? dayToDate(query.to) : undefined,
     });
     return rows.map(serializeException);
   },

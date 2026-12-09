@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -6,6 +7,7 @@ import { allowedOrigins } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { apiRateLimiter } from "./middlewares/rate-limit.js";
+import { uploadController } from "./controllers/upload.controller.js";
 import { apiRouter } from "./routes/index.js";
 
 export function createApp() {
@@ -20,13 +22,15 @@ export function createApp() {
       origin: allowedOrigins,
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
+      allowedHeaders: ["Content-Type"],
     }),
   );
   app.use(pinoHttp({ logger }));
+  app.use(cookieParser());
 
   app.use("/api/v1/uploads", express.raw({ type: ["image/*", "application/octet-stream"], limit: "5mb" }));
   app.use(express.json({ limit: "100kb" }));
+  app.get("/api/v1/images/:id", uploadController.image);
   app.use("/api/v1", apiRateLimiter, apiRouter);
 
   app.use(notFoundHandler);

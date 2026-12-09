@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { prisma } from "../config/prisma.js";
+import { transaction } from "../config/db.js";
 import { businessRepository } from "../repositories/business.repository.js";
 import { branchRepository, employeeRepository, serviceRepository, type SpecialistWithRelations } from "../repositories/catalog.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
@@ -47,7 +47,7 @@ export const branchService = {
   async create(user: CurrentUser, businessId: string, input: z.infer<typeof branchBody>) {
     await businessService.requireExisting(businessId);
     accessService.assertBusinessRole(user, businessId);
-    return prisma.$transaction(async (tx) => {
+    return transaction(async (tx) => {
       const branch = await branchRepository.create({ ...input, businessId }, tx);
       await scheduleRepository.replaceWeek({ branchId: branch.id, specialistId: null }, DEFAULT_BRANCH_WEEK, tx);
       return branch;
@@ -135,17 +135,20 @@ export const specialistService = {
     await assertServicesBelong(input.serviceIds, businessId);
 
     const existing = await userRepository.findByEmail(input.email);
-    let newAccount: { supabaseUserId: string; temporaryPassword: string } | null = null;
+    let newAccount: { temporaryPassword: string; passwordHash: string } | null = null;
     if (!existing) {
       if (!input.fullName) throw AppError.badRequest("Enter the specialist's name", [{ path: "fullName", message: "Required for a new account" }]);
-      newAccount = await staffAccountService.create(input.email, input.fullName);
+      newAccount = await staffAccountService.prepareCredentials();
     }
 
     try {
-      const created = await prisma.$transaction(async (tx) => {
+      const created = await transaction(async (tx) => {
         const target =
           existing ??
-          (await userRepository.createWithCustomerRole({ supabaseUserId: newAccount!.supabaseUserId, email: input.email, fullName: input.fullName! }, tx));
+          (await userRepository.create(
+            { email: input.email, fullName: input.fullName!, passwordHash: newAccount!.passwordHash, roles: ["CUSTOMER"] },
+            tx,
+          ));
         const employee = await employeeRepository.create(
           { userId: target.id, businessId, branchId: input.branchId, position: input.position, bio: input.bio ?? null },
           tx,
@@ -158,7 +161,6 @@ export const specialistService = {
       invalidateCurrentUser(created.userId);
       return { specialist: await this.get(created.employeeId), temporaryPassword: newAccount?.temporaryPassword ?? null };
     } catch (err) {
-      if (newAccount) await staffAccountService.remove(newAccount.supabaseUserId);
       if (isUniqueViolation(err)) throw AppError.conflict("This user already works at this branch");
       throw err;
     }
@@ -178,7 +180,7 @@ export const specialistService = {
     if (input.serviceIds) await assertServicesBelong(input.serviceIds, specialist.businessId);
 
     const { serviceIds, ...fields } = input;
-    await prisma.$transaction(async (tx) => {
+    await transaction(async (tx) => {
       await employeeRepository.update(specialistId, fields, tx);
       if (serviceIds) await employeeRepository.setServices(specialistId, [...new Set(serviceIds)], tx);
     });

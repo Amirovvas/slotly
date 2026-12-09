@@ -1,9 +1,9 @@
-import { prisma } from "../config/prisma.js";
-import type { AppointmentStatus } from "../generated/prisma/client.js";
+import { transaction } from "../config/db.js";
 import { appointmentRepository } from "../repositories/appointment.repository.js";
 import { businessRepository } from "../repositories/business.repository.js";
 import { reviewRepository } from "../repositories/engagement.repository.js";
 import type { CurrentUser } from "../types/auth.js";
+import type { AppointmentStatus } from "../types/models.js";
 import { AppError } from "../utils/app-error.js";
 import { isUniqueViolation } from "../utils/db-errors.js";
 import { paginated, toSkipTake, type Pagination } from "../utils/pagination.js";
@@ -34,9 +34,9 @@ export const reviewService = {
         reply: r.reply,
         repliedAt: r.repliedAt,
         createdAt: r.createdAt,
-        author: { fullName: r.customer.fullName, avatarUrl: r.customer.avatarUrl },
-        serviceName: r.appointment.service.name,
-        specialistName: r.appointment.specialist.user.fullName,
+        author: { fullName: r.authorName, avatarUrl: r.authorAvatarUrl },
+        serviceName: r.serviceName,
+        specialistName: r.specialistName,
         verified: true,
       })),
       total,
@@ -51,7 +51,7 @@ export const reviewService = {
     if (error) throw error.includes("already") ? AppError.conflict(error) : AppError.forbidden(error);
 
     try {
-      const review = await prisma.$transaction(async (tx) => {
+      const review = await transaction(async (tx) => {
         const created = await reviewRepository.create(
           { appointmentId: input.appointmentId, businessId: input.businessId, customerId: user.id, rating: input.rating, comment: input.comment },
           tx,

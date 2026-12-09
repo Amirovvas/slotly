@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 
@@ -16,7 +17,9 @@ export default function RegisterPage() {
         </>
       }
     >
-      <RegisterForm />
+      <Suspense>
+        <RegisterForm />
+      </Suspense>
     </AuthCard>
   );
 }

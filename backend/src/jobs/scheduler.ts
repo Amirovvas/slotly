@@ -1,6 +1,6 @@
 import { logger } from "../config/logger.js";
 import { appointmentRepository } from "../repositories/appointment.repository.js";
-import { prisma } from "../config/prisma.js";
+import { transaction } from "../config/db.js";
 import { notificationService } from "../services/notification.service.js";
 import { waitlistService } from "../services/waitlist.service.js";
 import { addMinutes, minuteToHhmm, utcToZoned } from "../utils/time.js";
@@ -10,7 +10,7 @@ const REMINDER_LEAD_HOURS = 24;
 export async function sendReminders(now = new Date()) {
   const due = await appointmentRepository.dueForReminder(now, addMinutes(now, REMINDER_LEAD_HOURS * 60));
   for (const a of due) {
-    await prisma.$transaction(async (tx) => {
+    await transaction(async (tx) => {
       const { count } = await appointmentRepository.markReminderSent(a.id, now, tx);
       if (count === 0) return;
       const local = utcToZoned(a.startAt, a.branch.timezone);

@@ -17,12 +17,8 @@ export const registerSchema = z.object({
   acceptTerms: z.boolean().refine((v) => v, "Нужно принять условия"),
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z.email("Введите корректный email"),
-});
-
-export const resetPasswordSchema = z
-  .object({ password, confirmPassword: z.string() })
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, "Введите текущий пароль"), password, confirmPassword: z.string() })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Пароли не совпадают",
@@ -30,5 +26,4 @@ export const resetPasswordSchema = z
 
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
-export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

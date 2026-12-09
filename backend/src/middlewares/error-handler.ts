@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isProduction } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { AppError } from "../utils/app-error.js";
+import { clearSessionCookie, SESSION_COOKIE } from "../utils/session.js";
 
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(AppError.notFound(`Route ${req.method} ${req.originalUrl} not found`));
@@ -10,6 +11,7 @@ export const notFoundHandler: RequestHandler = (req, _res, next) => {
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof AppError) {
+    if (err.statusCode === 401 && req.cookies?.[SESSION_COOKIE] && req.path !== "/api/v1/auth/login") clearSessionCookie(res);
     res.status(err.statusCode).json({ success: false, message: err.message, errors: err.errors });
     return;
   }

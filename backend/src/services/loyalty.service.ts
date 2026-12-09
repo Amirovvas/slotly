@@ -1,5 +1,3 @@
-import type { Prisma } from "../generated/prisma/client.js";
-import { businessRepository } from "../repositories/business.repository.js";
 import { loyaltyRepository } from "../repositories/engagement.repository.js";
 import type { CurrentUser } from "../types/auth.js";
 import type { Db } from "../types/db.js";
@@ -10,7 +8,7 @@ export const pointsFor = (amount: number, pointsPerUnit: number) => Math.max(0, 
 
 export const loyaltyService = {
   async awardForAppointment(
-    appointment: { id: string; customerId: string; businessId: string; priceAtBooking: Prisma.Decimal; service: { name: string } },
+    appointment: { id: string; customerId: string; businessId: string; priceAtBooking: string; service: { name: string } },
     db: Db,
   ) {
     const program = await loyaltyRepository.programForBusiness(appointment.businessId, db);
@@ -31,13 +29,7 @@ export const loyaltyService = {
   },
 
   async balances(user: CurrentUser) {
-    const rows = await loyaltyRepository.balances(user.id);
-    return Promise.all(
-      rows.map(async (r) => {
-        const business = await businessRepository.findById(r.businessId);
-        return { businessId: r.businessId, businessName: business?.name ?? "", points: r._sum.points ?? 0 };
-      }),
-    );
+    return loyaltyRepository.balances(user.id);
   },
 
   async transactions(user: CurrentUser, query: Pagination & { businessId?: string }) {

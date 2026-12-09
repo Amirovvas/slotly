@@ -1,6 +1,5 @@
 import { logger } from "../config/logger.js";
-import { prisma } from "../config/prisma.js";
-import type { Prisma } from "../generated/prisma/client.js";
+import { transaction } from "../config/db.js";
 import { employeeRepository } from "../repositories/catalog.repository.js";
 import { waitlistRepository } from "../repositories/engagement.repository.js";
 import type { CurrentUser } from "../types/auth.js";
@@ -35,21 +34,18 @@ export const waitlistService = {
   },
 
   async list(user: CurrentUser, businessId?: string) {
-    const where: Prisma.WaitlistWhereInput = { status: { in: ["WAITING", "OFFERED"] } };
-    if (businessId) {
-      accessService.assertBusinessRole(user, businessId, MANAGE_ROLES);
-      where.businessId = businessId;
-    } else {
-      where.customerId = user.id;
-    }
-    const items = await waitlistRepository.list(where);
+    if (businessId) accessService.assertBusinessRole(user, businessId, MANAGE_ROLES);
+    const items = await waitlistRepository.list({
+      statuses: ["WAITING", "OFFERED"],
+      ...(businessId ? { businessId } : { customerId: user.id }),
+    });
     return items.map((w) => ({ ...w, preferredDate: dateToDay(w.preferredDate) }));
   },
 
   async remove(user: CurrentUser, id: string) {
     const entry = await waitlistRepository.findById(id);
     if (!entry || entry.customerId !== user.id) throw AppError.notFound("Waitlist entry not found");
-    await prisma.$transaction(async (tx) => {
+    await transaction(async (tx) => {
       await waitlistRepository.deleteHoldsForWaitlist(id, tx);
       await waitlistRepository.update(id, { status: "CANCELLED" }, tx);
     });
@@ -68,7 +64,7 @@ export const waitlistService = {
     if (!candidate) return;
 
     const expiresAt = addMinutes(now, OFFER_TTL_MINUTES);
-    await prisma.$transaction(async (tx) => {
+    await transaction(async (tx) => {
       await waitlistRepository.update(
         candidate.id,
         { status: "OFFERED", offeredStartAt: appointment.startAt, offeredSpecialistId: appointment.specialistId, offerExpiresAt: expiresAt },
@@ -103,7 +99,7 @@ export const waitlistService = {
     const specialist = await employeeRepository.findById(entry.offeredSpecialistId);
     if (!specialist) throw AppError.conflict("Specialist is no longer available");
 
-    return prisma.$transaction(async (tx) => {
+    return transaction(async (tx) => {
       const appointment = await appointmentService.create(
         user,
         { branchId: entry.branchId, serviceId: entry.serviceId, specialistId: entry.offeredSpecialistId!, startAt: entry.offeredStartAt! },
@@ -118,7 +114,7 @@ export const waitlistService = {
   async expireOffers(now = new Date()) {
     const expired = await waitlistRepository.expiredOffers(now);
     for (const { id } of expired) {
-      await prisma.$transaction(async (tx) => {
+      await transaction(async (tx) => {
         await waitlistRepository.deleteHoldsForWaitlist(id, tx);
         await waitlistRepository.update(id, { status: "WAITING", offeredStartAt: null, offeredSpecialistId: null, offerExpiresAt: null }, tx);
       });

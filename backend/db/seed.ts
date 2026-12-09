@@ -1,8 +1,4 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client.js";
-
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL! }) });
+import { pool } from "../src/config/db.js";
 
 const categories = [
   { slug: "hair", name: "Волосы и укладка", icon: "scissors" },
@@ -15,7 +11,11 @@ const categories = [
 
 async function main() {
   for (const c of categories) {
-    await prisma.businessCategory.upsert({ where: { slug: c.slug }, create: c, update: { name: c.name, icon: c.icon } });
+    await pool.query(
+      `INSERT INTO business_categories (slug, name, icon) VALUES ($1, $2, $3)
+       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, icon = EXCLUDED.icon`,
+      [c.slug, c.name, c.icon],
+    );
   }
   console.log(`Seeded ${categories.length} categories`);
 }
@@ -25,4 +25,4 @@ main()
     console.error(err);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => pool.end());

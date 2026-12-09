@@ -57,7 +57,7 @@ export function DashboardShell({ area, children }: { area: keyof typeof configs;
     </Link>
   );
 
-  const home = me.data ? homeFor(me.data, me.session) : null;
+  const home = me.data ? homeFor(me.data) : null;
   const wrongArea = (area === "owner" && !membership && home === "/specialist") || (area === "specialist" && me.data?.employees.length === 0 && home === "/owner");
   useEffect(() => {
     if (wrongArea && home) router.replace(home);

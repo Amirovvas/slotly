@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { prisma } from "../config/prisma.js";
+import { transaction } from "../config/db.js";
 import { businessRepository } from "../repositories/business.repository.js";
 import { branchRepository } from "../repositories/catalog.repository.js";
 import { DEFAULT_BRANCH_WEEK, scheduleRepository } from "../repositories/schedule.repository.js";
@@ -78,7 +78,7 @@ export const businessService = {
     const slug = input.slug ?? (await uniqueSlug(slugify(input.name)));
 
     try {
-      const business = await prisma.$transaction(async (tx) => {
+      const business = await transaction(async (tx) => {
         const business = await businessRepository.create(
           {
             name: input.name,
@@ -129,17 +129,7 @@ export const businessService = {
   async clients(user: CurrentUser, businessId: string, query: { q?: string; page: number; limit: number }) {
     await this.requireExisting(businessId);
     accessService.assertBusinessRole(user, businessId, ["OWNER", "MANAGER"]);
-    const { users, stats, total } = await businessRepository.clients(businessId, query.q, toSkipTake(query));
-    const items = users.map((u) => {
-      const rows = stats.filter((s) => s.customerId === u.id);
-      const completed = rows.filter((r) => r.status === "COMPLETED");
-      return {
-        ...u,
-        visits: completed.reduce((n, r) => n + r._count, 0),
-        bookings: rows.reduce((n, r) => n + r._count, 0),
-        lastVisitAt: rows.reduce<Date | null>((max, r) => (r._max.startAt && (!max || r._max.startAt > max) ? r._max.startAt : max), null),
-      };
-    });
+    const { items, total } = await businessRepository.clients(businessId, query.q, toSkipTake(query));
     return paginated(items, total, query);
   },
 

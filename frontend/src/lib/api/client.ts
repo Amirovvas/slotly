@@ -1,24 +1,10 @@
 import axios, { AxiosError } from "axios";
-import { env } from "@/lib/env";
-import { createClient } from "@/lib/supabase/client";
 import type { ApiErrorResponse } from "@/types/api";
 
 export const api = axios.create({
-  baseURL: env.NEXT_PUBLIC_API_URL,
+  baseURL: "/api/v1",
   timeout: 60_000,
   headers: { "Content-Type": "application/json" },
-});
-
-api.interceptors.request.use(async (config) => {
-  const supabase = createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  if (session?.access_token) {
-    config.headers.Authorization = `Bearer ${session.access_token}`;
-  }
-  return config;
 });
 
 export class ApiError extends Error {

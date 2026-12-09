@@ -11,9 +11,10 @@ export default function AccountRedirectPage() {
   const me = useMe();
 
   useEffect(() => {
-    if (me.session === null) router.replace("/login");
-    else if (me.data) router.replace(homeFor(me.data, me.session));
-  }, [me.session, me.data, router]);
+    if (me.isResolving) return;
+    if (!me.data) router.replace("/login");
+    else router.replace(homeFor(me.data));
+  }, [me.isResolving, me.data, router]);
 
   return (
     <div className={styles.page}>

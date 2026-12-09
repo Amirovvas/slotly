@@ -1,10 +1,15 @@
 import type { z } from "zod";
-import { prisma } from "../../config/prisma.js";
-import type { AppointmentStatus, Prisma } from "../../generated/prisma/client.js";
-import { appointmentRepository, type AppointmentWithRelations } from "../../repositories/appointment.repository.js";
+import { transaction } from "../../config/db.js";
+import {
+  appointmentRepository,
+  type AppointmentChanges,
+  type AppointmentFilter,
+  type AppointmentWithRelations,
+} from "../../repositories/appointment.repository.js";
 import { employeeRepository } from "../../repositories/catalog.repository.js";
 import type { CurrentUser } from "../../types/auth.js";
 import type { Db } from "../../types/db.js";
+import type { AppointmentStatus } from "../../types/models.js";
 import { AppError } from "../../utils/app-error.js";
 import { isExclusionViolation } from "../../utils/db-errors.js";
 import { paginated, toSkipTake } from "../../utils/pagination.js";
@@ -76,8 +81,6 @@ async function assertSlotFree(
   return slot;
 }
 
-const BOOKING_TX = { maxWait: 20_000, timeout: 30_000 } as const;
-
 export const appointmentService = {
   async create(user: CurrentUser, input: z.infer<typeof createAppointmentBody>, opts: { holdOwnerId?: string; tx?: Db } = {}) {
     const customerId = user.id;
@@ -132,7 +135,7 @@ export const appointmentService = {
     };
 
     try {
-      const id = opts.tx ? await run(opts.tx) : await prisma.$transaction(run, BOOKING_TX);
+      const id = opts.tx ? await run(opts.tx) : await transaction(run);
       return this.getById(user, id, opts.tx);
     } catch (err) {
       if (isExclusionViolation(err)) throw AppError.conflict(SLOT_TAKEN);
@@ -152,38 +155,39 @@ export const appointmentService = {
   },
 
   async list(user: CurrentUser, query: z.infer<typeof listAppointmentsQuery>) {
-    const where: Prisma.AppointmentWhereInput = {
-      ...(query.status && { status: { in: query.status } }),
-      ...((query.from || query.to) && { startAt: { ...(query.from && { gte: query.from }), ...(query.to && { lt: query.to }) } }),
-      ...(query.branchId && { branchId: query.branchId }),
+    const filter: AppointmentFilter = {
+      statuses: query.status,
+      from: query.from,
+      to: query.to,
+      branchId: query.branchId,
     };
 
     if (query.scope === "customer") {
-      where.customerId = user.id;
+      filter.customerId = user.id;
     } else if (query.scope === "business") {
       if (!query.businessId) throw AppError.badRequest("businessId is required for scope=business");
       accessService.assertBusinessRole(user, query.businessId, MANAGE_ROLES);
-      where.businessId = query.businessId;
-      if (query.specialistId) where.specialistId = query.specialistId;
+      filter.businessId = query.businessId;
+      if (query.specialistId) filter.specialistIds = [query.specialistId];
     } else {
       const own = await employeeRepository.findAllForUser(user.id);
       if (own.length === 0) throw AppError.forbidden();
-      where.specialistId = { in: own.map((e) => e.id) };
+      filter.specialistIds = own.map((e) => e.id);
     }
 
-    const { items, total } = await appointmentRepository.list(where, { ...toSkipTake(query), order: query.order });
+    const { items, total } = await appointmentRepository.list(filter, { ...toSkipTake(query), order: query.order });
     return paginated(items.map(serializeAppointment), total, query);
   },
 
   async update(user: CurrentUser, id: string, input: z.infer<typeof updateAppointmentBody>, now = new Date()) {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await transaction(async (tx) => {
       const appointment = await appointmentRepository.findById(id, tx);
       if (!appointment) throw AppError.notFound("Appointment not found");
       const actor = resolveActor(user, appointment);
       if (!actor) throw AppError.notFound("Appointment not found");
       if (actor.kind === "CUSTOMER") throw AppError.forbidden("Customers can only cancel or reschedule");
 
-      const data: Prisma.AppointmentUncheckedUpdateInput = {};
+      const data: AppointmentChanges = {};
       if (input.notes !== undefined) data.notes = input.notes;
 
       if (input.status && input.status !== appointment.status) {
@@ -219,7 +223,7 @@ export const appointmentService = {
   },
 
   async cancel(user: CurrentUser, id: string, reason: string | undefined, now = new Date()) {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await transaction(async (tx) => {
       const appointment = await appointmentRepository.findById(id, tx);
       if (!appointment) throw AppError.notFound("Appointment not found");
       const actor = resolveActor(user, appointment);
@@ -283,7 +287,7 @@ export const appointmentService = {
     const prepared = await prepareSlotCheck({ branchId: appointment.branchId, serviceId: appointment.serviceId, specialistId, startAt: input.startAt });
 
     try {
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await transaction(async (tx) => {
         await appointmentRepository.lockSpecialist(specialistId, tx);
         const current = await appointmentRepository.findById(id, tx);
         if (!current || (current.status !== "PENDING" && current.status !== "CONFIRMED") || current.startAt.getTime() !== appointment.startAt.getTime()) {
@@ -310,7 +314,7 @@ export const appointmentService = {
           tx,
         );
         return updated;
-      }, BOOKING_TX);
+      });
 
       await waitlistService.onSlotFreed(appointment).catch(() => undefined);
       return serializeAppointment(result);

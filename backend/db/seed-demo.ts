@@ -1,12 +1,15 @@
-import { prisma } from "../src/config/prisma.js";
+import { pool } from "../src/config/db.js";
 import { businessRepository } from "../src/repositories/business.repository.js";
+import { branchRepository } from "../src/repositories/catalog.repository.js";
 import { userRepository } from "../src/repositories/user.repository.js";
+import { authService, hashPassword } from "../src/services/auth.service.js";
 import { businessService } from "../src/services/business.service.js";
 import { catalogService, specialistService } from "../src/services/catalog.service.js";
 import { toCurrentUser } from "../src/services/user.service.js";
 import { createBusinessBody, createSpecialistBody, serviceBody } from "../src/validators/business.validators.js";
 
-const OWNER_EMAIL = "slotly.owner.test@example.com";
+const OWNER_EMAIL = "owner@slotly.demo";
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "slotly2026";
 
 interface DemoStudio {
   slug: string;
@@ -96,8 +99,14 @@ const studios: DemoStudio[] = [
 ];
 
 async function loadOwner() {
-  const owner = await userRepository.findByEmail(OWNER_EMAIL);
-  if (!owner) throw new Error(`Owner account ${OWNER_EMAIL} not found — sign in with it once first.`);
+  const owner =
+    (await userRepository.findByEmail(OWNER_EMAIL)) ??
+    (await authService.register({
+      email: OWNER_EMAIL,
+      password: DEMO_PASSWORD,
+      fullName: "Демо Владелец",
+      accountType: "BUSINESS_OWNER",
+    }));
   return toCurrentUser(owner);
 }
 
@@ -106,7 +115,7 @@ async function main() {
   let created = 0;
 
   for (const studio of studios) {
-    if (await prisma.business.findUnique({ where: { slug: studio.slug }, select: { id: true } })) {
+    if (await businessRepository.slugExists(studio.slug)) {
       console.log(`skip  ${studio.name} (already exists)`);
       continue;
     }
@@ -123,7 +132,8 @@ async function main() {
       }),
     );
     const owner = await loadOwner();
-    const branch = await prisma.branch.findFirstOrThrow({ where: { businessId: business.id }, select: { id: true } });
+    const [branch] = await branchRepository.listByBusiness(business.id, true);
+    if (!branch) throw new Error(`No branch for ${studio.name}`);
 
     const serviceIds: string[] = [];
     for (const service of studio.services) {
@@ -132,11 +142,12 @@ async function main() {
     }
 
     for (const master of studio.masters) {
-      await specialistService.create(
+      const { specialist } = await specialistService.create(
         owner,
         business.id,
         createSpecialistBody.parse({ ...master, branchId: branch.id, serviceIds, role: "SPECIALIST" }),
       );
+      await userRepository.setPasswordHash(specialist.userId, await hashPassword(DEMO_PASSWORD));
     }
 
     created++;
@@ -144,6 +155,7 @@ async function main() {
   }
 
   console.log(`Done: ${created} new studio(s).`);
+  console.log(`Demo accounts: ${OWNER_EMAIL} and demo.master.N@example.com, password: ${DEMO_PASSWORD}`);
 }
 
 main()
@@ -151,4 +163,4 @@ main()
     console.error(err);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => pool.end());

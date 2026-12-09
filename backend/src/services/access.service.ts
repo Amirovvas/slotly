@@ -1,4 +1,4 @@
-import type { MembershipRole } from "../generated/prisma/client.js";
+import type { MembershipRole } from "../types/models.js";
 import { employeeRepository } from "../repositories/catalog.repository.js";
 import type { CurrentUser } from "../types/auth.js";
 import { AppError } from "../utils/app-error.js";

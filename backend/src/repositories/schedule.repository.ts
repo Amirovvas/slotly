@@ -1,6 +1,7 @@
-import { prisma } from "../config/prisma.js";
-import type { Prisma, ScheduleExceptionType } from "../generated/prisma/client.js";
+import { pool } from "../config/db.js";
 import type { Db } from "../types/db.js";
+import { cols, type ScheduleException, type ScheduleExceptionType, type WorkingHours } from "../types/models.js";
+import { insertRow } from "../utils/sql.js";
 
 export interface WeeklyRow {
   dayOfWeek: number;
@@ -17,43 +18,94 @@ export const DEFAULT_BRANCH_WEEK: WeeklyRow[] = [1, 2, 3, 4, 5, 6, 7].map((dayOf
 }));
 
 export const scheduleRepository = {
-  branchHours: (branchId: string, db: Db = prisma) =>
-    db.workingHours.findMany({ where: { branchId, specialistId: null }, orderBy: { dayOfWeek: "asc" } }),
+  async branchHours(branchId: string, db: Db = pool) {
+    const { rows } = await db.query<WorkingHours>(
+      `SELECT ${cols.workingHours()} FROM working_hours
+       WHERE branch_id = $1 AND specialist_id IS NULL ORDER BY day_of_week`,
+      [branchId],
+    );
+    return rows;
+  },
 
-  specialistHours: (specialistId: string, db: Db = prisma) =>
-    db.workingHours.findMany({ where: { specialistId }, orderBy: { dayOfWeek: "asc" } }),
+  async specialistHours(specialistId: string, db: Db = pool) {
+    const { rows } = await db.query<WorkingHours>(
+      `SELECT ${cols.workingHours()} FROM working_hours WHERE specialist_id = $1 ORDER BY day_of_week`,
+      [specialistId],
+    );
+    return rows;
+  },
 
-  hoursForSpecialists: (specialistIds: string[], db: Db = prisma) =>
-    db.workingHours.findMany({ where: { specialistId: { in: specialistIds } } }),
+  async hoursForSpecialists(specialistIds: string[], db: Db = pool) {
+    const { rows } = await db.query<WorkingHours>(
+      `SELECT ${cols.workingHours()} FROM working_hours WHERE specialist_id = ANY($1::uuid[])`,
+      [specialistIds],
+    );
+    return rows;
+  },
 
-  exceptionsForDayMany: (filter: { branchId: string; specialistIds: string[]; date: Date }, db: Db = prisma) =>
-    db.scheduleException.findMany({
-      where: {
-        date: filter.date,
-        OR: [{ specialistId: { in: filter.specialistIds } }, { branchId: filter.branchId, specialistId: null }],
-      },
-    }),
+  async exceptionsForDayMany(filter: { branchId: string; specialistIds: string[]; date: Date }, db: Db = pool) {
+    const { rows } = await db.query<ScheduleException>(
+      `SELECT ${cols.exception()} FROM schedule_exceptions
+       WHERE date = $1::date
+         AND (specialist_id = ANY($2::uuid[]) OR (branch_id = $3 AND specialist_id IS NULL))`,
+      [filter.date, filter.specialistIds, filter.branchId],
+    );
+    return rows;
+  },
 
   async replaceWeek(scope: { branchId: string; specialistId: string | null }, rows: WeeklyRow[], db: Db) {
-    await db.workingHours.deleteMany({ where: { branchId: scope.branchId, specialistId: scope.specialistId } });
+    await db.query(
+      `DELETE FROM working_hours WHERE branch_id = $1 AND specialist_id IS NOT DISTINCT FROM $2::uuid`,
+      [scope.branchId, scope.specialistId],
+    );
     if (rows.length) {
-      await db.workingHours.createMany({ data: rows.map((r) => ({ ...r, ...scope })) });
+      await db.query(
+        `INSERT INTO working_hours (branch_id, specialist_id, day_of_week, start_minute, end_minute, is_working)
+         SELECT $1, $2::uuid, * FROM unnest($3::smallint[], $4::smallint[], $5::smallint[], $6::boolean[])`,
+        [
+          scope.branchId,
+          scope.specialistId,
+          rows.map((r) => r.dayOfWeek),
+          rows.map((r) => r.startMinute),
+          rows.map((r) => r.endMinute),
+          rows.map((r) => r.isWorking),
+        ],
+      );
     }
   },
 
-  exceptionsForDay: (filter: { branchId: string; specialistId: string; date: Date }, db: Db = prisma) =>
-    db.scheduleException.findMany({
-      where: {
-        date: filter.date,
-        OR: [{ specialistId: filter.specialistId }, { branchId: filter.branchId, specialistId: null }],
-      },
-    }),
+  async listExceptions(filter: { specialistId: string; from?: Date; to?: Date }, db: Db = pool) {
+    const { rows } = await db.query<ScheduleException>(
+      `SELECT ${cols.exception()} FROM schedule_exceptions
+       WHERE specialist_id = $1
+         AND ($2::date IS NULL OR date >= $2::date)
+         AND ($3::date IS NULL OR date <= $3::date)
+       ORDER BY date, start_minute`,
+      [filter.specialistId, filter.from ?? null, filter.to ?? null],
+    );
+    return rows;
+  },
 
-  listExceptions: (where: Prisma.ScheduleExceptionWhereInput, db: Db = prisma) =>
-    db.scheduleException.findMany({ where, orderBy: [{ date: "asc" }, { startMinute: "asc" }] }),
-
-  findException: (id: string, db: Db = prisma) =>
-    db.scheduleException.findUnique({ where: { id }, include: { specialist: true, branch: true } }),
+  async findException(id: string, db: Db = pool) {
+    const { rows } = await db.query<
+      ScheduleException & {
+        specialist: { userId: string; businessId: string } | null;
+        branch: { businessId: string } | null;
+      }
+    >(
+      `SELECT ${cols.exception("x")},
+              CASE WHEN e.id IS NULL THEN NULL
+                   ELSE json_build_object('userId', e.user_id, 'businessId', e.business_id) END AS specialist,
+              CASE WHEN br.id IS NULL THEN NULL
+                   ELSE json_build_object('businessId', br.business_id) END AS branch
+       FROM schedule_exceptions x
+       LEFT JOIN employees e ON e.id = x.specialist_id
+       LEFT JOIN branches br ON br.id = x.branch_id
+       WHERE x.id = $1`,
+      [id],
+    );
+    return rows[0] ?? null;
+  },
 
   createException: (
     data: {
@@ -65,8 +117,10 @@ export const scheduleRepository = {
       type: ScheduleExceptionType;
       reason?: string | null;
     },
-    db: Db = prisma,
-  ) => db.scheduleException.create({ data }),
+    db: Db = pool,
+  ) => insertRow<ScheduleException>(db, "schedule_exceptions", data, cols.exception()),
 
-  deleteException: (id: string, db: Db = prisma) => db.scheduleException.delete({ where: { id } }),
+  async deleteException(id: string, db: Db = pool) {
+    await db.query(`DELETE FROM schedule_exceptions WHERE id = $1`, [id]);
+  },
 };
